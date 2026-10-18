@@ -1,0 +1,16 @@
+coverage
+dist
+**/dist
+build
+**/build
+node_modules
+*.html
+.husky
+graphify-out
+*.config.js
+*.config.ts
+**/*.config.js
+**/*.config.ts
+packages/**
+apps/**
+

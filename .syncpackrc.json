@@ -1,0 +1,39 @@
+{
+  "versionGroups": [
+    {
+      "label": "Internal workspace dependencies use wildcard",
+      "dependencies": ["@draftr/*"],
+      "dependencyTypes": ["prod", "dev"],
+      "pinVersion": "*"
+    }
+  ],
+  "sortAz": [
+    "dependencies",
+    "devDependencies",
+    "peerDependencies"
+  ],
+  "sortFirst": [
+    "name",
+    "private",
+    "version",
+    "description",
+    "license",
+    "author",
+    "homepage",
+    "readme",
+    "repository",
+    "bugs",
+    "type",
+    "main",
+    "types",
+    "exports",
+    "files",
+    "engines",
+    "publishConfig",
+    "workspaces",
+    "scripts",
+    "dependencies",
+    "devDependencies",
+    "peerDependencies"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "grep|GlobTool|Agent",
+        "command": "graphify check-update . --notify 2>/dev/null || true"
+      }
+    ]
+  }
+}

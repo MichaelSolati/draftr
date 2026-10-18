@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+
+echo "=== [1/3] Running Linters & Type Checks ==="
+npm run lint
+
+echo "=== [2/3] Running Duplicate Scan (jscpd) ==="
+npm run dupes
+
+echo "=== [3/3] Running Coverage Gate ==="
+npm run coverage

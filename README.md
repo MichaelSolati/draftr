@@ -1,0 +1,65 @@
+# draftr
+
+draftr is a declarative specification language, interactive canvas, and architectural linter for software systems. It helps you design system components, boundaries, and dependencies visually and textually before handing them off to coding agents for implementation.
+
+## Prerequisites
+
+Before contributing to or building draftr, install the following tools:
+
+- **Node.js**: Version 22.0.0 or later (LTS)
+- **npm**: Version 10.0.0 or later
+- **graphify**: Codebase knowledge graph CLI. draftr uses `graphify` to maintain code relationship graphs for agents and developers. Install it globally:
+
+```sh
+uv tool install graphifyy
+# or with pipx:
+pipx install graphifyy
+```
+
+If you do not have `uv` installed, install it first:
+
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+## Initial setup
+
+To clone and set up the repository:
+
+1. Clone the repository:
+   ```sh
+   git clone https://github.com/michaelsolati/draftr.git
+   cd draftr
+   ```
+
+2. Install dependencies:
+   ```sh
+   npm install
+   ```
+
+Running `npm install` automatically installs all workspace dependencies and configures Git hooks.
+
+## Repository structure
+
+draftr is organized as an npm workspace monorepo:
+
+- `packages/`: Core libraries and shared utilities
+- `apps/`: Applications and developer extensions
+- `plugins/`: Agent integration plugins
+
+## Common commands
+
+Run the following commands from the repository root:
+
+- `npm test`: Runs Vitest across all workspaces.
+- `npm run lint`: Runs TypeScript type checking, GTS linter, and syncpack dependency consistency checks.
+- `npm run fix`: Auto-fixes GTS style and formats package.json manifests via syncpack.
+- `npm run bump`: Increments semantic versions across monorepo packages using bumpp.
+- `npm run changelog`: Generates CHANGELOG.md from Conventional Commits.
+- `npm run dupes`: Scans code for duplicate clones using JSCPD.
+- `npm run graphify`: Re-indexes the codebase knowledge graph.
+
+## License
+
+draftr is open-source software licensed under the [MIT License](LICENSE.md).
+

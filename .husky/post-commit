@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+
+echo "=== Updating Knowledge Graph ==="
+if npm run --silent graphify >/dev/null 2>&1; then
+  echo "Knowledge graph updated."
+fi
