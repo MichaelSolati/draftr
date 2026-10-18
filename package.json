@@ -27,6 +27,7 @@
     "changelog": "conventional-changelog -p conventionalcommits -i CHANGELOG.md -s",
     "commitlint": "commitlint --edit",
     "coverage": "npm run coverage --workspaces --if-present",
+    "dev": "npm run dev --workspace=@draftr/web",
     "dupes": "jscpd .",
     "fix": "run-p fix:*",
     "fix:gts": "gts fix && npm run fix:gts --workspaces --if-present",

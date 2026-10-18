@@ -1,0 +1,29 @@
+import react from '@vitejs/plugin-react';
+import path from 'path';
+import {defineConfig} from 'vite';
+
+// https://vite.dev/config/
+export default defineConfig({
+  base: './',
+  plugins: [
+    react(),
+    {
+      name: 'draftr-raw',
+      transform(code, id) {
+        if (id.endsWith('.draftr')) {
+          return {code: `export default ${JSON.stringify(code)};`, map: null};
+        }
+        return null;
+      },
+    },
+  ],
+  resolve: {
+    alias: {
+      '@': path.resolve(import.meta.dirname, './src'),
+    },
+  },
+  server: {
+    port: 5173,
+    host: true,
+  },
+});

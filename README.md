@@ -51,6 +51,8 @@ draftr is organized as an npm workspace monorepo:
 
 Run the following commands from the repository root:
 
+- `npm run dev`: Starts the local Vite development server for the web application.
+- `npm run build`: Builds all packages and applications across the monorepo.
 - `npm test`: Runs Vitest across all workspaces.
 - `npm run lint`: Runs TypeScript type checking, GTS linter, and syncpack dependency consistency checks.
 - `npm run fix`: Auto-fixes GTS style and formats package.json manifests via syncpack.
