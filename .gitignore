@@ -22,3 +22,10 @@ graphify-out
 *.njsproj
 *.sln
 *.sw?
+
+# Ignore compiled/generated JavaScript in source directories
+packages/*/src/**/*.js
+packages/*/src/**/*.js.map
+apps/*/src/**/*.js
+apps/*/src/**/*.js.map
+

@@ -1,3 +1,4 @@
+import path from 'path';
 import {defineConfig} from 'vitest/config';
 
 export default defineConfig({
@@ -6,5 +7,13 @@ export default defineConfig({
     environment: 'node',
     include: ['packages/**/*.test.ts', 'apps/**/*.test.ts'],
     exclude: ['**/dist/**', '**/node_modules/**'],
+  },
+  resolve: {
+    alias: {
+      '@draftr/core': path.resolve(
+        import.meta.dirname,
+        'packages/core/src'
+      ),
+    },
   },
 });

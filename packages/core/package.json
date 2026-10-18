@@ -1,0 +1,68 @@
+{
+  "name": "@draftr/core",
+  "version": "0.0.0",
+  "description": "Core AST specification, Lezer grammar, parser, linter, and exporter for the draftr architecture language",
+  "license": "MIT",
+  "author": "Michael Solati <mkslt04@gmail.com>",
+  "homepage": "https://github.com/MichaelSolati/draftr/tree/main/packages/core#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MichaelSolati/draftr.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/MichaelSolati/draftr/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./grammar": {
+      "types": "./dist/grammar/index.d.ts",
+      "import": "./dist/grammar/index.js",
+      "default": "./dist/grammar/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prebuild": "rimraf dist",
+    "build": "lezer-generator src/grammar/draftr.grammar -o src/grammar/parser.js && tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build",
+    "coverage": "vitest run --coverage",
+    "fix": "run-p fix:*",
+    "fix:gts": "gts fix",
+    "prelint": "lezer-generator src/grammar/draftr.grammar -o src/grammar/parser.js",
+    "lint": "run-p lint:*",
+    "prelint:gts": "lezer-generator src/grammar/draftr.grammar -o src/grammar/parser.js",
+    "lint:gts": "gts lint",
+    "prelint:typescript": "lezer-generator src/grammar/draftr.grammar -o src/grammar/parser.js",
+    "lint:typescript": "tsc --noEmit",
+    "pretest": "lezer-generator src/grammar/draftr.grammar -o src/grammar/parser.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@lezer/highlight": "^1.2.5",
+    "@lezer/lr": "^1.4.11"
+  },
+  "devDependencies": {
+    "@lezer/generator": "^1.8.1",
+    "@types/node": "^24.19.2",
+    "rimraf": "^6.1.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.5"
+  }
+}

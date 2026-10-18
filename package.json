@@ -22,22 +22,22 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "tsc --noEmit",
+    "build": "npm run build --workspaces",
     "bump": "bumpp --no-commit --no-tag --no-push -y",
     "changelog": "conventional-changelog -p conventionalcommits -i CHANGELOG.md -s",
     "commitlint": "commitlint --edit",
-    "coverage": "vitest run --passWithNoTests --coverage",
+    "coverage": "npm run coverage --workspaces --if-present",
     "dupes": "jscpd .",
     "fix": "run-p fix:*",
-    "fix:gts": "gts fix",
+    "fix:gts": "gts fix && npm run fix:gts --workspaces --if-present",
     "fix:syncpack": "syncpack fix && syncpack format",
     "graphify": "graphify update .",
     "lint": "run-p lint:*",
-    "lint:gts": "gts lint",
+    "lint:gts": "gts lint && npm run lint:gts --workspaces --if-present",
     "lint:syncpack": "syncpack lint && syncpack format --check",
-    "lint:typescript": "tsc --noEmit",
+    "lint:typescript": "tsc --noEmit && npm run lint:typescript --workspaces --if-present",
     "prepare": "husky",
-    "test": "vitest run --passWithNoTests"
+    "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.3",

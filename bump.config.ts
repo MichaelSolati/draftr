@@ -1,7 +1,7 @@
 import {defineConfig} from 'bumpp';
 
 export default defineConfig({
-  files: ['package.json', 'package-lock.json'],
+  files: ['package.json', 'package-lock.json', 'packages/*/package.json'],
   all: true,
   execute: 'npm install --package-lock-only --ignore-scripts',
 });
