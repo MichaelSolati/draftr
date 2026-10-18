@@ -46,6 +46,19 @@ console.log(result.tables);
 console.log(result.connections);
 ```
 
+### Lint architecture models
+
+Use `lintArchitecture` to analyze project entities for domain boundary leaks, cyclic dependencies, unresolved references, and contract violations:
+
+```ts
+import {lintArchitecture, type ArchitectureProject} from '@draftr/core';
+
+const issues = lintArchitecture(project);
+for (const issue of issues) {
+  console.log(`[${issue.severity.toUpperCase()}] ${issue.title}: ${issue.description}`);
+}
+```
+
 ### Use AST types
 
 Import AST types to represent architectural entities and relationships in your tools:
@@ -72,6 +85,7 @@ const project: ArchitectureProject = {
 ## What's included
 
 - **AST parser (`src/parser/`)**: Lezer-backed syntax parser that converts draftr outlines into typed AST models, resolves relational connection edges across entities, and collects non-blocking syntax diagnostics.
+- **Architectural linter (`src/linter/`)**: Static rules engine that detects architectural violations, layer boundary leaks (such as UI components directly querying database tables), circular dependencies and inheritance chains, unresolved call targets, and unimplemented interface contracts.
 - **AST schema and types (`src/types/`)**: Strongly typed interfaces defining draftr domain entities:
   - `ClassSpec`: Service classes, interfaces, and methods.
   - `TableSpec`: Database tables, columns, and foreign keys.
