@@ -59,6 +59,28 @@ for (const issue of issues) {
 }
 ```
 
+### Export to Mermaid diagrams
+
+Export architecture projects to Mermaid class diagrams, entity-relationship (ER) diagrams, or flowchart diagrams:
+
+```ts
+import {
+  exportToMermaidClassDiagram,
+  exportToMermaidERDiagram,
+  exportToMermaidFlowchart,
+  type ArchitectureProject,
+} from '@draftr/core';
+
+// Generate a Mermaid class diagram
+const classDiagram = exportToMermaidClassDiagram(project);
+
+// Generate a Mermaid ER diagram for database tables and foreign keys
+const erDiagram = exportToMermaidERDiagram(project);
+
+// Generate a Mermaid flowchart diagram of components, services, and connections
+const flowchart = exportToMermaidFlowchart(project);
+```
+
 ### Use AST types
 
 Import AST types to represent architectural entities and relationships in your tools:
@@ -86,6 +108,7 @@ const project: ArchitectureProject = {
 
 - **AST parser (`src/parser/`)**: Lezer-backed syntax parser that converts draftr outlines into typed AST models, resolves relational connection edges across entities, and collects non-blocking syntax diagnostics.
 - **Architectural linter (`src/linter/`)**: Static rules engine that detects architectural violations, layer boundary leaks (such as UI components directly querying database tables), circular dependencies and inheritance chains, unresolved call targets, and unimplemented interface contracts.
+- **Mermaid exporters (`src/export/`)**: Serializers for transforming architecture projects into standard Mermaid syntax: class diagrams for object models, ER diagrams for database schemas, and flowcharts for end-to-end component trees and interactions.
 - **AST schema and types (`src/types/`)**: Strongly typed interfaces defining draftr domain entities:
   - `ClassSpec`: Service classes, interfaces, and methods.
   - `TableSpec`: Database tables, columns, and foreign keys.
