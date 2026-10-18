@@ -14,6 +14,10 @@ export default defineConfig({
         import.meta.dirname,
         'packages/core/src'
       ),
+      '@draftr/theme': path.resolve(
+        import.meta.dirname,
+        'packages/theme/src'
+      ),
     },
   },
 });
