@@ -32,13 +32,16 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@dagrejs/dagre": "^3.1.1",
     "@draftr/core": "*",
+    "@xyflow/react": "^12.12.0",
     "clsx": "^2.1.1",
     "idb": "^8.0.4",
     "lucide-react": "^1.59.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.7.0"
+    "tailwind-merge": "^3.7.0",
+    "zustand": "^4.5.7"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
