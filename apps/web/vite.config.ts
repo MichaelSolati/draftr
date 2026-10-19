@@ -20,6 +20,10 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
+      '@draftr/core': path.resolve(
+        import.meta.dirname,
+        '../../packages/core/src'
+      ),
     },
   },
   server: {
