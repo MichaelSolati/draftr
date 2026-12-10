@@ -1,21 +1,16 @@
 import {type ArchitectureProject, type ParserDiagnostic} from '@draftr/core';
 import {
-  Activity,
   AlertCircle,
-  Box,
   CheckCircle2,
   ChevronDown,
   Code2,
-  Database,
-  Globe,
-  Layout,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
-  Zap,
 } from 'lucide-react';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 
+import {EntityInsertMenu} from '../shared/EntityInsertMenu';
 import {CodeEditor} from './CodeEditor';
 
 interface QuickTextEditorProps {
@@ -130,123 +125,12 @@ export const QuickTextEditor: React.FC<QuickTextEditorProps> = ({
 
               {isInsertOpen && (
                 <div className="absolute left-0 top-full mt-1 w-52 rounded-lg border border-border bg-popover/95 backdrop-blur-md p-1.5 shadow-xl text-popover-foreground text-xs z-50 animate-in fade-in zoom-in-95 duration-100">
-                  <div className="px-2 py-1 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider border-b border-border/50 mb-1">
-                    Insert Entity
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const name = `Service_${Date.now().toString().slice(-4)}`;
-                      onInsertSnippet(`\nclass ${name}\n  + execute(): void\n`);
+                  <EntityInsertMenu
+                    onInsert={snippet => {
+                      onInsertSnippet(snippet);
                       setIsInsertOpen(false);
                     }}
-                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-accent hover:text-accent-foreground text-left transition-colors"
-                  >
-                    <Box className="h-3.5 w-3.5 text-purple-500" />
-                    <div className="flex flex-col">
-                      <span className="font-medium">Class / Service</span>
-                      <span className="text-[10px] text-muted-foreground">
-                        Logic & methods
-                      </span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const name = `Table_${Date.now().toString().slice(-4)}`;
-                      onInsertSnippet(
-                        `\ndb ${name}\n  + id: uuid pk\n  + name: string\n`
-                      );
-                      setIsInsertOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-accent hover:text-accent-foreground text-left transition-colors"
-                  >
-                    <Database className="h-3.5 w-3.5 text-emerald-500" />
-                    <div className="flex flex-col">
-                      <span className="font-medium">Database Table</span>
-                      <span className="text-[10px] text-muted-foreground">
-                        Columns, PK, FK
-                      </span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const route = `/resource_${Date.now().toString().slice(-4)}`;
-                      onInsertSnippet(
-                        `\napi /api/v1${route}\n  + GET /list(): Item[]\n`
-                      );
-                      setIsInsertOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-accent hover:text-accent-foreground text-left transition-colors"
-                  >
-                    <Globe className="h-3.5 w-3.5 text-amber-500" />
-                    <div className="flex flex-col">
-                      <span className="font-medium">REST API Route</span>
-                      <span className="text-[10px] text-muted-foreground">
-                        Endpoints & handlers
-                      </span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const name = `View_${Date.now().toString().slice(-4)}`;
-                      onInsertSnippet(`\nui ${name}\n  ui Content\n`);
-                      setIsInsertOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-accent hover:text-accent-foreground text-left transition-colors"
-                  >
-                    <Layout className="h-3.5 w-3.5 text-sky-500" />
-                    <div className="flex flex-col">
-                      <span className="font-medium">UI Component</span>
-                      <span className="text-[10px] text-muted-foreground">
-                        View & structure
-                      </span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const name = `Event_${Date.now().toString().slice(-4)}`;
-                      onInsertSnippet(`\nevent ${name}(Payload)\n`);
-                      setIsInsertOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-accent hover:text-accent-foreground text-left transition-colors"
-                  >
-                    <Zap className="h-3.5 w-3.5 text-violet-500" />
-                    <div className="flex flex-col">
-                      <span className="font-medium">Event Stream</span>
-                      <span className="text-[10px] text-muted-foreground">
-                        Pub/sub messaging
-                      </span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const name = `State_${Date.now().toString().slice(-4)}`;
-                      onInsertSnippet(
-                        `\nstate ${name}\n  [initial] StateA -> StateB: transition\n`
-                      );
-                      setIsInsertOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-accent hover:text-accent-foreground text-left transition-colors"
-                  >
-                    <Activity className="h-3.5 w-3.5 text-rose-500" />
-                    <div className="flex flex-col">
-                      <span className="font-medium">State Machine</span>
-                      <span className="text-[10px] text-muted-foreground">
-                        States & transitions
-                      </span>
-                    </div>
-                  </button>
+                  />
                 </div>
               )}
             </div>

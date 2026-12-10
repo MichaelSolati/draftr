@@ -88,7 +88,7 @@ describe('Editor components', () => {
       'REST API Route',
       'UI Component',
       'Event Stream',
-      'State Machine',
+      'State Slice',
     ]) {
       fireEvent.click(insertBtn);
       fireEvent.click(screen.getByText(label));
