@@ -45,7 +45,7 @@ draftr is organized as an npm workspace monorepo:
 
 - `packages/`: Core libraries and shared utilities
 - `apps/`: Applications and developer extensions
-- `plugins/`: Agent integration plugins
+- `skills/`: Universal agent skills and local handoff bridge (`npx skills add MichaelSolati/draftr`)
 
 ## Common commands
 

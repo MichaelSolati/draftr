@@ -11,6 +11,8 @@
   },
   "include": [
     "bump.config.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "skills/**/*.js",
+    "skills/**/*.test.ts"
   ]
 }

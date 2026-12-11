@@ -6,6 +6,8 @@ export default defineConfig({
     'package-lock.json',
     'packages/*/package.json',
     'apps/*/package.json',
+    '.claude-plugin/marketplace.json',
+    'skills/draftr/SKILL.md',
   ],
   all: true,
   execute: 'npm install --package-lock-only --ignore-scripts',

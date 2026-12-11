@@ -5,8 +5,19 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    include: ['packages/**/*.test.ts', 'apps/**/*.test.ts'],
+    include: [
+      'packages/**/*.test.ts',
+      'apps/**/*.test.ts',
+      'skills/**/*.test.ts',
+    ],
     exclude: ['**/dist/**', '**/node_modules/**'],
+    coverage: {
+      provider: 'v8',
+      include: ['skills/**/*.js'],
+      thresholds: {
+        lines: 80,
+      },
+    },
   },
   resolve: {
     alias: {
