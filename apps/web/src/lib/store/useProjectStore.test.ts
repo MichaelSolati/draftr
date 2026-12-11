@@ -135,9 +135,9 @@ describe('useProjectStore', () => {
     expect(useProjectStore.getState().isExportOpen).toBe(true);
     store.setIsExportOpen(prev => !prev);
 
-    store.setIsClaudeOpen(true);
-    expect(useProjectStore.getState().isClaudeOpen).toBe(true);
-    store.setIsClaudeOpen(prev => !prev);
+    store.setIsAgentHandoffOpen(true);
+    expect(useProjectStore.getState().isAgentHandoffOpen).toBe(true);
+    store.setIsAgentHandoffOpen(prev => !prev);
 
     store.setIsProjectOpen(true);
     expect(useProjectStore.getState().isProjectOpen).toBe(true);

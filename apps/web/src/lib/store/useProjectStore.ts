@@ -101,7 +101,7 @@ export interface ProjectStoreState {
   isSyntaxDocsOpen: boolean;
   isPaletteOpen: boolean;
   isExportOpen: boolean;
-  isClaudeOpen: boolean;
+  isAgentHandoffOpen: boolean;
   isProjectOpen: boolean;
 
   // Actions
@@ -128,7 +128,7 @@ export interface ProjectStoreState {
   setIsSyntaxDocsOpen: (val: boolean | ((prev: boolean) => boolean)) => void;
   setIsPaletteOpen: (val: boolean | ((prev: boolean) => boolean)) => void;
   setIsExportOpen: (val: boolean | ((prev: boolean) => boolean)) => void;
-  setIsClaudeOpen: (val: boolean | ((prev: boolean) => boolean)) => void;
+  setIsAgentHandoffOpen: (val: boolean | ((prev: boolean) => boolean)) => void;
   setIsProjectOpen: (val: boolean | ((prev: boolean) => boolean)) => void;
 }
 
@@ -161,7 +161,7 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
   isSyntaxDocsOpen: false,
   isPaletteOpen: false,
   isExportOpen: false,
-  isClaudeOpen: false,
+  isAgentHandoffOpen: false,
   isProjectOpen: false,
 
   loadProject: async (targetId?: string) => {
@@ -507,9 +507,10 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
     set(state => ({
       isExportOpen: typeof val === 'function' ? val(state.isExportOpen) : val,
     })),
-  setIsClaudeOpen: val =>
+  setIsAgentHandoffOpen: val =>
     set(state => ({
-      isClaudeOpen: typeof val === 'function' ? val(state.isClaudeOpen) : val,
+      isAgentHandoffOpen:
+        typeof val === 'function' ? val(state.isAgentHandoffOpen) : val,
     })),
   setIsProjectOpen: val =>
     set(state => ({
