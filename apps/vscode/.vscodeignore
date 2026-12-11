@@ -1,0 +1,8 @@
+src/**
+scripts/**
+tsconfig.json
+vitest.config.ts
+.eslintrc.cjs
+dist/tsconfig.tsbuildinfo
+coverage/**
+*.vsix

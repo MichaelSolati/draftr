@@ -1,0 +1,31 @@
+{
+  "comments": {
+    "lineComment": {
+      "comment": "//"
+    }
+  },
+  "brackets": [
+    ["{", "}"],
+    ["[", "]"],
+    ["(", ")"]
+  ],
+  "autoClosingPairs": [
+    {"open": "{", "close": "}"},
+    {"open": "[", "close": "]"},
+    {"open": "(", "close": ")"},
+    {"open": "\"", "close": "\""},
+    {"open": "'", "close": "'"}
+  ],
+  "surroundingPairs": [
+    {"open": "{", "close": "}"},
+    {"open": "[", "close": "]"},
+    {"open": "(", "close": ")"},
+    {"open": "\"", "close": "\""},
+    {"open": "'", "close": "'"}
+  ],
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*(abstract\\s+class|class|interface|type|ui|db|table|api|event|state)\\s+.*$|^\\s*([+\\-#]|(public|private|protected|readonly|get|set)\\b)?\\s*[A-Za-z0-9_$]+\\s*\\(.*\\).*$",
+    "decreaseIndentPattern": "^\\s*(abstract\\s+class|class|interface|type|ui|db|table|api|event|state)\\s+.*$"
+  },
+  "wordPattern": "([+\\-#A-Za-z0-9_$.]+)"
+}
