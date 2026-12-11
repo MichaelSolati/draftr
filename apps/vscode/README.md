@@ -6,9 +6,10 @@ Author and inspect `.draftr` architecture specifications inside Visual Studio Co
 
 The extension includes the following capabilities:
 
-- **Syntax highlighting**: TextMate grammar and light and dark semantic color themes for `.draftr` files.
-- **Indentation and editor support**: Comment toggling, bracket pairing, and indentation rules for multi-level outlines.
-- **Language intelligence and preview**: Diagnostics, completions, hover, navigation, and an interactive architecture preview panel.
+- **Syntax highlighting**: TextMate grammar and light and dark semantic color themes generated from `@draftr/theme`.
+- **Live diagnostics and quick fixes**: Real-time parser diagnostics, architectural lint checks (layer leaks, circular dependencies, missing targets, contract mismatches), and quick-fix actions for UI-to-database leaks.
+- **Autocomplete and hover**: Context-aware completions for entities, members, types, and verbs, plus Markdown hover cards for classes, tables, UI components, events, and state slices.
+- **Navigation and outline**: Go-to-definition for entities and dotted member calls, hierarchical document symbols, and semantic token highlighting.
 
 ## Usage
 

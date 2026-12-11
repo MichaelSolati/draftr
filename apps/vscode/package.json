@@ -36,6 +36,10 @@
     "vscode:prepublish": "npm run build",
     "watch": "tsc -watch -p ./"
   },
+  "dependencies": {
+    "@draftr/core": "*",
+    "@draftr/language-service": "*"
+  },
   "devDependencies": {
     "@draftr/theme": "*",
     "@types/node": "^24.19.2",
