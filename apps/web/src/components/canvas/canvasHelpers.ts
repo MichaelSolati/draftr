@@ -2,6 +2,7 @@ import {
   type ArchitectureProject,
   type ConnectionEdge,
   type DomainType,
+  type UIComponentSpec,
 } from '@draftr/core';
 import {extractEntityRawSnippet} from '@draftr/language-service';
 import {type Edge, MarkerType, type Node} from '@xyflow/react';
@@ -14,6 +15,15 @@ export const ALL_DOMAINS: readonly DomainType[] = [
   'event',
   'state',
 ];
+
+const UI_LEAF_WIDTH = 220;
+const UI_LEAF_BASE_HEIGHT = 68;
+const UI_HEADER_HEIGHT = 40;
+const UI_PAD_X = 16;
+const UI_PAD_TOP = 16;
+const UI_PAD_BOTTOM = 16;
+const UI_CHILD_GAP = 14;
+const UI_MIN_CONTAINER_WIDTH = 240;
 
 export interface BuildCanvasNodesOptions {
   isDomainVisible: (domain: DomainType) => boolean;
@@ -29,6 +39,196 @@ export interface EdgeVisualStyle {
   edgeLabel: string;
 }
 
+interface UISubflowLayout {
+  width: number;
+  height: number;
+  contentStartY: number;
+  childPositions: Map<string, {x: number; y: number}>;
+}
+
+function estimateBoundServicesHeight(boundCount: number): number {
+  return boundCount > 0 ? 32 + Math.ceil(boundCount / 2) * 26 : 0;
+}
+
+function isPositionWithinParent(
+  pos: {x: number; y: number},
+  childSize: UISubflowLayout,
+  parentLayout: UISubflowLayout
+): boolean {
+  return (
+    pos.x >= 0 &&
+    pos.y >= parentLayout.contentStartY - 8 &&
+    pos.x + childSize.width <= parentLayout.width &&
+    pos.y + childSize.height <= parentLayout.height
+  );
+}
+
+function buildUICanvasNodes(
+  uiComponents: UIComponentSpec[],
+  selectedEntityId: string | null | undefined,
+  seenIds: Set<string>
+): Node[] {
+  const uniqueUIs: UIComponentSpec[] = [];
+  const uiById = new Map<string, UIComponentSpec>();
+
+  uiComponents.forEach(ui => {
+    if (seenIds.has(ui.id) || uiById.has(ui.id)) return;
+    uiById.set(ui.id, ui);
+    uniqueUIs.push(ui);
+  });
+
+  const childrenByParent = new Map<string, UIComponentSpec[]>();
+  uniqueUIs.forEach(ui => {
+    if (ui.parentId && ui.parentId !== ui.id && uiById.has(ui.parentId)) {
+      const siblings = childrenByParent.get(ui.parentId) ?? [];
+      siblings.push(ui);
+      childrenByParent.set(ui.parentId, siblings);
+    }
+  });
+
+  const layoutCache = new Map<string, UISubflowLayout>();
+  const computeLayout = (
+    ui: UIComponentSpec,
+    visiting: Set<string>
+  ): UISubflowLayout => {
+    const cached = layoutCache.get(ui.id);
+    if (cached) return cached;
+
+    const boundHeight = estimateBoundServicesHeight(
+      ui.boundLogicEntities?.length ?? 0
+    );
+    const directChildren = (childrenByParent.get(ui.id) ?? []).filter(
+      child => !visiting.has(child.id)
+    );
+
+    if (directChildren.length === 0) {
+      const leafLayout: UISubflowLayout = {
+        width: UI_LEAF_WIDTH,
+        height:
+          boundHeight > 0
+            ? UI_HEADER_HEIGHT + 24 + boundHeight
+            : UI_LEAF_BASE_HEIGHT,
+        contentStartY: UI_HEADER_HEIGHT,
+        childPositions: new Map(),
+      };
+      layoutCache.set(ui.id, leafLayout);
+      return leafLayout;
+    }
+
+    const nextVisiting = new Set(visiting);
+    nextVisiting.add(ui.id);
+
+    const contentStartY = UI_HEADER_HEIGHT + boundHeight + UI_PAD_TOP;
+    let currentY = contentStartY;
+    let maxChildWidth = 0;
+    const childPositions = new Map<string, {x: number; y: number}>();
+
+    directChildren.forEach(child => {
+      const childLayout = computeLayout(child, nextVisiting);
+      childPositions.set(child.id, {x: UI_PAD_X, y: currentY});
+      maxChildWidth = Math.max(maxChildWidth, childLayout.width);
+      currentY += childLayout.height + UI_CHILD_GAP;
+    });
+
+    const containerLayout: UISubflowLayout = {
+      width: Math.max(UI_MIN_CONTAINER_WIDTH, maxChildWidth + UI_PAD_X * 2),
+      height: currentY - UI_CHILD_GAP + UI_PAD_BOTTOM,
+      contentStartY,
+      childPositions,
+    };
+    layoutCache.set(ui.id, containerLayout);
+    return containerLayout;
+  };
+
+  uniqueUIs.forEach(ui => computeLayout(ui, new Set()));
+
+  const emitted: Node[] = [];
+  let rootIndex = 0;
+
+  const emitTree = (
+    ui: UIComponentSpec,
+    parentId?: string,
+    parentLayout?: UISubflowLayout
+  ) => {
+    if (seenIds.has(ui.id)) return;
+    seenIds.add(ui.id);
+
+    const ownLayout = layoutCache.get(ui.id)!;
+    const directChildren = (childrenByParent.get(ui.id) ?? []).filter(
+      child => !seenIds.has(child.id)
+    );
+    const isContainer = directChildren.length > 0;
+    const isNested = Boolean(parentId && parentLayout);
+
+    let position: {x: number; y: number};
+    if (isNested && parentLayout) {
+      const fallbackPos = parentLayout.childPositions.get(ui.id) ?? {
+        x: UI_PAD_X,
+        y: parentLayout.contentStartY,
+      };
+      position =
+        ui.position &&
+        isPositionWithinParent(ui.position, ownLayout, parentLayout)
+          ? ui.position
+          : fallbackPos;
+    } else {
+      const defaultPos = {
+        x: 60 + (rootIndex % 3) * 340,
+        y: 440 + Math.floor(rootIndex / 3) * 240,
+      };
+      rootIndex += 1;
+      position = ui.position || defaultPos;
+    }
+
+    const node: Node = {
+      id: ui.id,
+      type: 'uiNode',
+      position,
+      data: {
+        ...ui,
+        isContainer,
+        isNested,
+      } as unknown as Record<string, unknown>,
+      selected: selectedEntityId === ui.id,
+    };
+
+    if (parentId) {
+      node.parentId = parentId;
+      node.extent = 'parent';
+    }
+
+    if (isContainer) {
+      node.style = {width: ownLayout.width, height: ownLayout.height};
+    } else if (isNested) {
+      node.style = {width: ownLayout.width};
+    }
+
+    emitted.push(node);
+
+    directChildren.forEach(child => {
+      emitTree(child, ui.id, ownLayout);
+    });
+  };
+
+  uniqueUIs.forEach(ui => {
+    const hasValidParent =
+      Boolean(ui.parentId) && ui.parentId !== ui.id && uiById.has(ui.parentId!);
+    if (!hasValidParent) {
+      emitTree(ui);
+    }
+  });
+
+  // Emit any remaining cyclic nodes as roots so nothing is silently dropped.
+  uniqueUIs.forEach(ui => {
+    if (!seenIds.has(ui.id)) {
+      emitTree(ui);
+    }
+  });
+
+  return emitted;
+}
+
+/** Resolves a member handle ID for class or table entities when the member exists. */
 export function resolveMemberHandle(
   project: ArchitectureProject,
   entityId: string,
@@ -54,6 +254,7 @@ export function resolveMemberHandle(
   return undefined;
 }
 
+/** Returns stroke, animation, dash, and label styling for a connection edge. */
 export function getEdgeVisualStyle(conn: ConnectionEdge): EdgeVisualStyle {
   switch (conn.type) {
     case 'inherits':
@@ -75,6 +276,13 @@ export function getEdgeVisualStyle(conn: ConnectionEdge): EdgeVisualStyle {
         isAnimated: false,
         dashArray: '5,5',
         edgeLabel: 'binds',
+      };
+    case 'render':
+      return {
+        strokeColor: '#0284c7',
+        isAnimated: false,
+        dashArray: '5,5',
+        edgeLabel: 'renders',
       };
     case 'foreignKey':
       return {
@@ -109,6 +317,10 @@ export function getEdgeVisualStyle(conn: ConnectionEdge): EdgeVisualStyle {
   }
 }
 
+/**
+ * Converts visible architecture entities into deduplicated XYFlow nodes,
+ * placing nested UI components inside parent sub-flow containers.
+ */
 export function buildCanvasNodes(
   project: ArchitectureProject,
   options: BuildCanvasNodesOptions
@@ -120,17 +332,24 @@ export function buildCanvasNodes(
     onUpdateEntityText,
   } = options;
   const list: Node[] = [];
+  const seenIds = new Set<string>();
+
+  const pushUniqueNode = (node: Node) => {
+    if (seenIds.has(node.id)) return;
+    seenIds.add(node.id);
+    list.push(node);
+  };
 
   if (isDomainVisible('logic')) {
     project.classes.forEach((cls, idx) => {
       const defaultPos = {
-        x: 60 + (idx % 3) * 320,
-        y: 60 + Math.floor(idx / 3) * 280,
+        x: 60 + (idx % 3) * 440,
+        y: 60 + Math.floor(idx / 3) * 320,
       };
       const rawSnippet =
         extractEntityRawSnippet(project.rawOutlineText, cls.name) || undefined;
 
-      list.push({
+      pushUniqueNode({
         id: cls.id,
         type: 'classNode',
         position: cls.position || defaultPos,
@@ -147,28 +366,18 @@ export function buildCanvasNodes(
   }
 
   if (isDomainVisible('ui')) {
-    project.uiComponents.forEach((ui, idx) => {
-      const defaultPos = {
-        x: 60 + (idx % 3) * 280,
-        y: 420 + Math.floor(idx / 3) * 200,
-      };
-      list.push({
-        id: ui.id,
-        type: 'uiNode',
-        position: ui.position || defaultPos,
-        data: ui as unknown as Record<string, unknown>,
-        selected: selectedEntityId === ui.id,
-      });
-    });
+    list.push(
+      ...buildUICanvasNodes(project.uiComponents, selectedEntityId, seenIds)
+    );
   }
 
   if (isDomainVisible('database')) {
     project.tables?.forEach((tbl, idx) => {
       const defaultPos = {
-        x: 60 + (idx % 3) * 300,
-        y: 720 + Math.floor(idx / 3) * 240,
+        x: 60 + (idx % 3) * 340,
+        y: 720 + Math.floor(idx / 3) * 260,
       };
-      list.push({
+      pushUniqueNode({
         id: tbl.id,
         type: 'tableNode',
         position: tbl.position || defaultPos,
@@ -181,10 +390,10 @@ export function buildCanvasNodes(
   if (isDomainVisible('api')) {
     project.apiRoutes?.forEach((api, idx) => {
       const defaultPos = {
-        x: 1040,
+        x: 1000,
         y: 60 + idx * 240,
       };
-      list.push({
+      pushUniqueNode({
         id: api.id,
         type: 'apiNode',
         position: api.position || defaultPos,
@@ -197,10 +406,10 @@ export function buildCanvasNodes(
   if (isDomainVisible('event')) {
     project.events?.forEach((ev, idx) => {
       const defaultPos = {
-        x: 1040,
-        y: 560 + idx * 140,
+        x: 1000,
+        y: 520 + idx * 160,
       };
-      list.push({
+      pushUniqueNode({
         id: ev.id,
         type: 'eventNode',
         position: ev.position || defaultPos,
@@ -213,10 +422,10 @@ export function buildCanvasNodes(
   if (isDomainVisible('state')) {
     project.states?.forEach((st, idx) => {
       const defaultPos = {
-        x: 1040,
-        y: 840 + idx * 160,
+        x: 1000,
+        y: 740 + idx * 180,
       };
-      list.push({
+      pushUniqueNode({
         id: st.id,
         type: 'stateNode',
         position: st.position || defaultPos,
@@ -229,15 +438,25 @@ export function buildCanvasNodes(
   return list;
 }
 
+/** Converts visible architecture connections into deduplicated XYFlow edges. */
 export function buildCanvasEdges(
   project: ArchitectureProject,
   visibleNodeIds: Set<string>
 ): Edge[] {
+  const seenEdgeIds = new Set<string>();
+
   return project.connections
-    .filter(
-      conn =>
-        visibleNodeIds.has(conn.sourceId) && visibleNodeIds.has(conn.targetId)
-    )
+    .filter(conn => {
+      if (
+        seenEdgeIds.has(conn.id) ||
+        !visibleNodeIds.has(conn.sourceId) ||
+        !visibleNodeIds.has(conn.targetId)
+      ) {
+        return false;
+      }
+      seenEdgeIds.add(conn.id);
+      return true;
+    })
     .map(conn => {
       const {strokeColor, isAnimated, dashArray, edgeLabel} =
         getEdgeVisualStyle(conn);

@@ -26,7 +26,7 @@ describe('Editor components', () => {
     fireEvent.click(screen.getByTitle('Jump to AuthService.login'));
     expect(onSelect).toHaveBeenCalledWith('entity-AuthService');
     fireEvent.click(screen.getByTitle('Jump to Users'));
-    expect(onSelect).toHaveBeenCalledWith('tbl-Users');
+    expect(onSelect).toHaveBeenCalledWith('table-Users');
   });
 
   it('renders CodeEditor with chips, footer, and keyboard shortcuts', () => {

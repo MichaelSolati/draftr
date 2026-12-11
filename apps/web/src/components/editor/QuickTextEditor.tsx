@@ -209,7 +209,7 @@ export const QuickTextEditor: React.FC<QuickTextEditorProps> = ({
           <span>{entityCount.connections} wires</span>
         </div>
         <div className="text-[10px] font-medium text-primary">
-          Indentation: Tabs
+          Indentation: 2 Spaces
         </div>
       </div>
     </div>

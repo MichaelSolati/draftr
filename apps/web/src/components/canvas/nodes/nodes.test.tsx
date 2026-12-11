@@ -178,6 +178,53 @@ describe('Custom XYFlow node components', () => {
       expect(screen.getByText('AuthService')).toBeDefined();
       expect(screen.getByText('SessionStore')).toBeDefined();
     });
+
+    it('renders container sizing and hides parent label when physically nested', () => {
+      const containerSpec = {
+        id: 'ui-LoginForm',
+        name: 'LoginForm',
+        children: ['ui-FormFields'],
+        boundLogicEntities: [],
+        isContainer: true,
+      };
+
+      const {container, rerender} = renderWithProviders(
+        <UINode
+          {...createNodeProps(
+            containerSpec.id,
+            'uiNode',
+            containerSpec as unknown as Record<string, unknown>
+          )}
+        />
+      );
+
+      expect(container.firstElementChild?.className).toContain('h-full w-full');
+
+      const nestedSpec = {
+        id: 'ui-FormFields',
+        name: 'FormFields',
+        parentId: 'ui-LoginForm',
+        children: [],
+        boundLogicEntities: [],
+        isNested: true,
+      };
+      rerender(
+        <ThemeProvider>
+          <ReactFlowProvider>
+            <UINode
+              {...createNodeProps(
+                nestedSpec.id,
+                'uiNode',
+                nestedSpec as unknown as Record<string, unknown>
+              )}
+            />
+          </ReactFlowProvider>
+        </ThemeProvider>
+      );
+
+      expect(screen.getByText('FormFields')).toBeDefined();
+      expect(screen.queryByText('Child of:')).toBeNull();
+    });
   });
 
   describe('EventNode', () => {

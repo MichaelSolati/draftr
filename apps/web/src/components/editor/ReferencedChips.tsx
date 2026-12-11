@@ -30,7 +30,7 @@ export const ReferencedChips: React.FC<ReferencedChipsProps> = ({
           icon: <Database className="h-3 w-3 text-emerald-500" />,
           color:
             'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20',
-          prefix: 'tbl-',
+          prefix: 'table-',
         };
       case 'api':
         return {

@@ -6,6 +6,7 @@ import {
   type Connection,
   Controls,
   MiniMap,
+  type Node,
   type OnConnect,
   ReactFlow,
   ReactFlowProvider,
@@ -69,6 +70,7 @@ export interface ArchitectureCanvasProps {
   onUpdateEntityText?: (entityName: string, newSnippet: string) => void;
   onInsertSnippet?: (snippet: string) => void;
   selectedEntityId?: string | null;
+  fitViewTrigger?: number;
 }
 
 interface ContextMenuState {
@@ -87,6 +89,7 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
   onUpdateEntityText,
   onInsertSnippet,
   selectedEntityId,
+  fitViewTrigger = 0,
 }) => {
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [activeFilters, setActiveFilters] = useState<Set<DomainType>>(
@@ -165,6 +168,12 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
     fitView({padding: 0.2, duration: 800});
   }, [fitView]);
 
+  useEffect(() => {
+    if (fitViewTrigger > 0) {
+      fitView({padding: 0.2, duration: 800});
+    }
+  }, [fitViewTrigger, fitView]);
+
   const handleCenterSelected = useCallback(() => {
     if (!selectedEntityId) {
       fitView({padding: 0.2, duration: 800});
@@ -172,7 +181,19 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
     }
     const node = nodes.find(n => n.id === selectedEntityId);
     if (node) {
-      setCenter(node.position.x + 120, node.position.y + 100, {
+      let absX = node.position.x;
+      let absY = node.position.y;
+      let parentId = node.parentId;
+      const visited = new Set<string>([node.id]);
+      while (parentId && !visited.has(parentId)) {
+        visited.add(parentId);
+        const parent: Node | undefined = nodes.find(n => n.id === parentId);
+        if (!parent) break;
+        absX += parent.position.x;
+        absY += parent.position.y;
+        parentId = parent.parentId;
+      }
+      setCenter(absX + 120, absY + 100, {
         zoom: 1.1,
         duration: 800,
       });
@@ -181,13 +202,24 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
 
   const handleAutoLayout = useCallback(
     (direction: LayoutDirection = 'TB') => {
-      const layouted = computeAutoLayout(nodes, edges, {direction});
+      const measuredById = new Map(nodes.map(n => [n.id, n.measured]));
+      const allNodes = buildCanvasNodes(project, {
+        isDomainVisible: () => true,
+      }).map(n => ({
+        ...n,
+        measured: measuredById.get(n.id),
+      }));
+      const allEdges = buildCanvasEdges(
+        project,
+        new Set(allNodes.map(n => n.id))
+      );
+      const layouted = computeAutoLayout(allNodes, allEdges, {direction});
       onAutoLayout?.(layouted);
       setTimeout(() => {
         fitView({padding: 0.2, duration: 600});
       }, 50);
     },
-    [nodes, edges, onAutoLayout, fitView]
+    [nodes, project, onAutoLayout, fitView]
   );
 
   const handleToggleFilter = (key: DomainType | 'all') => {
@@ -220,106 +252,110 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
   };
 
   return (
-    <div className="h-full w-full bg-background relative select-none">
-      <div className="absolute top-3 left-3 z-10 flex items-center gap-1 bg-card/90 backdrop-blur-md border border-border rounded-lg p-1 shadow-md">
-        {DOMAIN_FILTERS.map(f => {
-          const isSelected =
-            f.key === 'all'
-              ? isAllSelected
-              : !isAllSelected && activeFilters.has(f.key);
-          return (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => handleToggleFilter(f.key)}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                isSelected
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-              }`}
-            >
-              {f.label}
-            </button>
-          );
-        })}
-      </div>
+    <div className="h-full w-full flex flex-col bg-background select-none">
+      <div className="shrink-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card/90 backdrop-blur-md px-3 py-2">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-background/60 p-1">
+          {DOMAIN_FILTERS.map(f => {
+            const isSelected =
+              f.key === 'all'
+                ? isAllSelected
+                : !isAllSelected && activeFilters.has(f.key);
+            return (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => handleToggleFilter(f.key)}
+                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                  isSelected
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
+        </div>
 
-      <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 bg-card/90 backdrop-blur-md border border-border rounded-lg p-1 shadow-md">
-        <button
-          type="button"
-          onClick={() => handleAutoLayout('TB')}
-          title="Auto-organize layout (Hierarchical)"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md text-foreground hover:bg-accent transition-colors"
-        >
-          <Sparkles className="h-3.5 w-3.5 text-primary" />
-          <span>Auto Layout</span>
-        </button>
-        <button
-          type="button"
-          onClick={handleCenterContent}
-          title="Center to Content"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md text-foreground hover:bg-accent transition-colors"
-        >
-          <Maximize2 className="h-3.5 w-3.5 text-primary" />
-          <span>Center to Content</span>
-        </button>
-        {selectedEntityId && (
+        <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-background/60 p-1">
           <button
             type="button"
-            onClick={handleCenterSelected}
-            title="Focus Selected Entity"
-            className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+            onClick={() => handleAutoLayout('TB')}
+            title="Auto-organize layout (Hierarchical)"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md text-foreground hover:bg-accent transition-colors"
           >
-            <Focus className="h-3.5 w-3.5" />
-            <span>Focus</span>
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            <span>Auto Layout</span>
           </button>
-        )}
+          <button
+            type="button"
+            onClick={handleCenterContent}
+            title="Center to Content"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md text-foreground hover:bg-accent transition-colors"
+          >
+            <Maximize2 className="h-3.5 w-3.5 text-primary" />
+            <span>Center to Content</span>
+          </button>
+          {selectedEntityId && (
+            <button
+              type="button"
+              onClick={handleCenterSelected}
+              title="Focus Selected Entity"
+              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+            >
+              <Focus className="h-3.5 w-3.5" />
+              <span>Focus</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={nodeTypes}
-        colorMode={resolvedTheme}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onConnect={handleConnect}
-        onNodeClick={(_, node) => {
-          setContextMenu(null);
-          onSelectEntity?.(node.id);
-        }}
-        onPaneClick={() => {
-          setContextMenu(null);
-          onSelectEntity?.(null);
-        }}
-        onPaneContextMenu={e => {
-          e.preventDefault();
-          const flowPos = screenToFlowPosition({
-            x: e.clientX,
-            y: e.clientY,
-          });
-          setContextMenu({
-            x: e.clientX,
-            y: e.clientY,
-            flowX: Math.round(flowPos.x),
-            flowY: Math.round(flowPos.y),
-          });
-        }}
-        onNodeDragStop={(_, node) => {
-          onNodeDragStop?.(node.id, node.position);
-        }}
-        fitView
-        fitViewOptions={{padding: 0.2, duration: 600}}
-        className="bg-dot-pattern"
-      >
-        <Background gap={16} size={1} />
-        <Controls className="!bg-card !border-border !fill-foreground [&>button]:!border-border [&>button]:!bg-card [&>button]:!text-foreground hover:[&>button]:!bg-accent" />
-        <MiniMap
-          className="!bg-card !border !border-border !rounded-lg overflow-hidden"
-          nodeColor={n => MINIMAP_COLORS[n.type || ''] || '#a855f7'}
-          maskColor="rgba(0, 0, 0, 0.4)"
-        />
-      </ReactFlow>
+      <div className="relative flex-1 min-h-0">
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          colorMode={resolvedTheme}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          onConnect={handleConnect}
+          onNodeClick={(_, node) => {
+            setContextMenu(null);
+            onSelectEntity?.(node.id);
+          }}
+          onPaneClick={() => {
+            setContextMenu(null);
+            onSelectEntity?.(null);
+          }}
+          onPaneContextMenu={e => {
+            e.preventDefault();
+            const flowPos = screenToFlowPosition({
+              x: e.clientX,
+              y: e.clientY,
+            });
+            setContextMenu({
+              x: e.clientX,
+              y: e.clientY,
+              flowX: Math.round(flowPos.x),
+              flowY: Math.round(flowPos.y),
+            });
+          }}
+          onNodeDragStop={(_, node) => {
+            onNodeDragStop?.(node.id, node.position);
+          }}
+          fitView
+          fitViewOptions={{padding: 0.2, duration: 600}}
+          className="bg-dot-pattern"
+        >
+          <Background gap={16} size={1} />
+          <Controls className="!bg-card !border-border !fill-foreground [&>button]:!border-border [&>button]:!bg-card [&>button]:!text-foreground hover:[&>button]:!bg-accent" />
+          <MiniMap
+            className="!bg-card !border !border-border !rounded-lg overflow-hidden"
+            nodeColor={n => MINIMAP_COLORS[n.type || ''] || '#a855f7'}
+            maskColor="rgba(0, 0, 0, 0.4)"
+          />
+        </ReactFlow>
+      </div>
 
       {contextMenu && (
         <div
@@ -342,6 +378,7 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
   );
 };
 
+/** Interactive XYFlow architecture canvas with domain filters, auto-layout, and entity insertion. */
 export const ArchitectureCanvas: React.FC<ArchitectureCanvasProps> = props => {
   return (
     <ReactFlowProvider>

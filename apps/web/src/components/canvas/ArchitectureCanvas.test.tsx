@@ -162,6 +162,7 @@ describe('canvasHelpers', () => {
       'inherits',
       'implements',
       'binds',
+      'render',
       'foreignKey',
       'emits',
       'invokes',
@@ -174,6 +175,7 @@ describe('canvasHelpers', () => {
       'extends',
       'implements',
       'binds',
+      'renders',
       'references',
       'emits',
       'calls',
@@ -204,6 +206,115 @@ describe('canvasHelpers', () => {
     });
     expect(logicOnly).toHaveLength(2);
     expect(ALL_DOMAINS).toHaveLength(6);
+  });
+
+  it('deduplicates duplicate entity and edge IDs, keeping first occurrence', () => {
+    const duplicateProject: ArchitectureProject = {
+      ...sampleProject,
+      classes: [
+        sampleProject.classes[0],
+        {
+          id: 'entity-AuthService',
+          name: 'AuthService',
+          kind: 'class',
+          properties: [],
+          methods: [],
+        },
+      ],
+      connections: [
+        sampleProject.connections[0],
+        {...sampleProject.connections[0]},
+      ],
+    };
+
+    const nodes = buildCanvasNodes(duplicateProject, {
+      isDomainVisible: d => d === 'logic',
+    });
+    expect(nodes).toHaveLength(1);
+    expect((nodes[0].data as {methods: unknown[]}).methods).toHaveLength(1);
+
+    const edges = buildCanvasEdges(
+      duplicateProject,
+      new Set(['entity-AuthService', 'entity-UserRepo'])
+    );
+    expect(edges).toHaveLength(1);
+  });
+
+  it('nests child UI components inside parent containers and wires shared renders', () => {
+    const hybridProject: ArchitectureProject = {
+      ...sampleProject,
+      classes: [],
+      tables: [],
+      apiRoutes: [],
+      events: [],
+      states: [],
+      uiComponents: [
+        {
+          id: 'ui-FormFields',
+          name: 'FormFields',
+          parentId: 'ui-LoginForm',
+          position: {x: 900, y: 900},
+          children: [],
+          boundLogicEntities: [],
+        },
+        {
+          id: 'ui-LoginForm',
+          name: 'LoginForm',
+          children: ['ui-FormFields'],
+          boundLogicEntities: ['AuthService'],
+        },
+        {
+          id: 'ui-SignupForm',
+          name: 'SignupForm',
+          children: [],
+          boundLogicEntities: [],
+        },
+        {
+          id: 'ui-Button',
+          name: 'Button',
+          children: [],
+          boundLogicEntities: [],
+        },
+      ],
+      connections: [
+        {
+          id: 'edge-login-renders-button',
+          sourceId: 'ui-LoginForm',
+          targetId: 'ui-Button',
+          type: 'render',
+        },
+        {
+          id: 'edge-signup-renders-button',
+          sourceId: 'ui-SignupForm',
+          targetId: 'ui-Button',
+          type: 'render',
+        },
+      ],
+    };
+
+    const nodes = buildCanvasNodes(hybridProject, {
+      isDomainVisible: d => d === 'ui',
+    });
+    const loginIdx = nodes.findIndex(n => n.id === 'ui-LoginForm');
+    const fieldsIdx = nodes.findIndex(n => n.id === 'ui-FormFields');
+    const buttonNode = nodes.find(n => n.id === 'ui-Button');
+
+    expect(loginIdx).toBeGreaterThanOrEqual(0);
+    expect(fieldsIdx).toBeGreaterThan(loginIdx);
+    expect(nodes[loginIdx].style?.width).toBeGreaterThanOrEqual(240);
+    expect(nodes[loginIdx].style?.height).toBeGreaterThan(100);
+    expect(nodes[fieldsIdx].parentId).toBe('ui-LoginForm');
+    expect(nodes[fieldsIdx].extent).toBe('parent');
+    expect(nodes[fieldsIdx].position.x).toBe(16);
+    expect(nodes[fieldsIdx].position.y).toBeLessThan(200);
+    expect(buttonNode?.parentId).toBeUndefined();
+
+    const edges = buildCanvasEdges(
+      hybridProject,
+      new Set(nodes.map(n => n.id))
+    );
+    expect(edges).toHaveLength(2);
+    expect(edges.every(e => e.label === 'renders')).toBe(true);
   });
 });
 

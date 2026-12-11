@@ -228,6 +228,31 @@ export const ClassNode: React.FC<NodeProps> = memo(({data}) => {
     }));
   }, [spec.methods, query]);
 
+  const hiddenHandleNames = useMemo(() => {
+    const visibleNames = new Set<string>();
+    if (!isEditing) {
+      if (isPropsOpen) {
+        filteredProperties.forEach(p => visibleNames.add(p.name));
+      }
+      if (isMethodsOpen) {
+        filteredMethods.forEach(m => visibleNames.add(m.name));
+      }
+    }
+    const allNames = [
+      ...(spec.properties || []).map(p => p.name),
+      ...(spec.methods || []).map(m => m.name),
+    ];
+    return Array.from(new Set(allNames)).filter(n => !visibleNames.has(n));
+  }, [
+    isEditing,
+    isPropsOpen,
+    isMethodsOpen,
+    filteredProperties,
+    filteredMethods,
+    spec.properties,
+    spec.methods,
+  ]);
+
   const hasItems =
     (spec.properties && spec.properties.length > 0) ||
     (spec.methods && spec.methods.length > 0);
@@ -249,6 +274,22 @@ export const ClassNode: React.FC<NodeProps> = memo(({data}) => {
         position={Position.Bottom}
         className="!h-2.5 !w-2.5 !bg-primary/50 !border-2 !border-background"
       />
+      {hiddenHandleNames.map(name => (
+        <React.Fragment key={`hidden-handle-${name}`}>
+          <Handle
+            type="target"
+            position={Position.Left}
+            id={name}
+            className="!opacity-0 !pointer-events-none"
+          />
+          <Handle
+            type="source"
+            position={Position.Right}
+            id={name}
+            className="!opacity-0 !pointer-events-none"
+          />
+        </React.Fragment>
+      ))}
 
       <div className="flex items-center justify-between border-b border-border bg-muted/60 px-3 py-2 rounded-t-lg">
         <div className="flex items-center gap-1.5 font-semibold text-foreground truncate">

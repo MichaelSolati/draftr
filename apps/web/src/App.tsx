@@ -1,9 +1,244 @@
-import type React from 'react';
+import {type ArchitectureProject} from '@draftr/core';
+import {PanelLeftOpen} from 'lucide-react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 
+import {AgentHandoffModal} from './components/agent/AgentHandoffModal';
+import {ArchitectureCanvas} from './components/canvas/ArchitectureCanvas';
+import {QuickTextEditor} from './components/editor/QuickTextEditor';
+import {ExportModal} from './components/export/ExportModal';
+import {SyntaxDocPanel} from './components/layout/SyntaxDocPanel';
+import {TopNav} from './components/layout/TopNav';
+import {CommandPalette} from './components/palette/CommandPalette';
+import {ErrorBoundary} from './components/shared/ErrorBoundary';
+import {ThemeProvider} from './components/theme/ThemeProvider';
+import {ProjectModal} from './components/workspace/ProjectModal';
+import {saveProject} from './lib/storage/db';
+import {useProjectStore} from './lib/store/useProjectStore';
+
+const STARTER_OUTLINE =
+  'class MainService\n  + start(): void\n\nui App\n  binds MainService\n';
+
+/**
+ * Main workspace shell connecting the Zustand project store to the outline
+ * editor, XYFlow canvas, navigation bar, and workspace modals.
+ */
+export const AppContent: React.FC = () => {
+  const {
+    project,
+    diagnostics,
+    architectureIssues,
+    selectedEntityId,
+    loadProject,
+    setText,
+    insertSnippet,
+    updateEntityText,
+    connectWire,
+    setNodePosition,
+    setNodePositions,
+    setSelectedEntityId,
+    isEditorMinimized,
+    setIsEditorMinimized,
+    isSyntaxDocsOpen,
+    setIsSyntaxDocsOpen,
+    isPaletteOpen,
+    setIsPaletteOpen,
+    isExportOpen,
+    setIsExportOpen,
+    isAgentHandoffOpen,
+    setIsAgentHandoffOpen,
+    isProjectOpen,
+    setIsProjectOpen,
+  } = useProjectStore();
+
+  const [fitViewTrigger, setFitViewTrigger] = useState(0);
+
+  useEffect(() => {
+    void loadProject();
+
+    const handleHashChange = () => {
+      void loadProject();
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handleHashChange);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('popstate', handleHashChange);
+    };
+  }, [loadProject]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsPaletteOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [setIsPaletteOpen]);
+
+  const handleSelectProject = useCallback(
+    async (id: string) => {
+      await loadProject(id);
+      setSelectedEntityId(null);
+    },
+    [loadProject, setSelectedEntityId]
+  );
+
+  const handleCreateProject = useCallback(
+    async (name: string) => {
+      const id =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `proj-${Date.now()}`;
+      const newProj: ArchitectureProject = {
+        id,
+        name,
+        rawOutlineText: STARTER_OUTLINE,
+        classes: [],
+        uiComponents: [],
+        tables: [],
+        apiRoutes: [],
+        events: [],
+        states: [],
+        connections: [],
+        nodePositions: {},
+        updatedAt: Date.now(),
+        createdAt: Date.now(),
+      };
+      try {
+        await saveProject(newProj);
+        await loadProject(id);
+        setSelectedEntityId(null);
+        setIsProjectOpen(false);
+      } catch (err) {
+        console.error('Failed to create project:', err);
+      }
+    },
+    [loadProject, setSelectedEntityId, setIsProjectOpen]
+  );
+
+  const combinedDiagnostics = useMemo(() => {
+    const diags = [...diagnostics];
+    architectureIssues.forEach(issue => {
+      diags.push({
+        line: 1,
+        message: `[Architecture Rule] ${issue.title}: ${issue.description}`,
+        severity: issue.severity,
+      });
+    });
+    return diags;
+  }, [diagnostics, architectureIssues]);
+
+  return (
+    <div className="h-screen w-screen flex flex-col bg-background text-foreground overflow-hidden">
+      <TopNav
+        projectName={project.name}
+        onOpenProjectModal={() => setIsProjectOpen(true)}
+        onOpenExportModal={() => setIsExportOpen(true)}
+        onOpenAgentModal={() => setIsAgentHandoffOpen(true)}
+        onOpenPalette={() => setIsPaletteOpen(true)}
+        isSyntaxDocsOpen={isSyntaxDocsOpen}
+        onToggleSyntaxDocs={() => setIsSyntaxDocsOpen(prev => !prev)}
+      />
+
+      <div className="flex-1 flex overflow-hidden relative">
+        {isEditorMinimized ? (
+          <div className="w-10 h-full border-r border-border bg-card flex flex-col items-center py-3 shrink-0 select-none">
+            <button
+              type="button"
+              onClick={() => setIsEditorMinimized(false)}
+              title="Expand Outline Editor"
+              className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <PanelLeftOpen className="h-4 w-4" />
+            </button>
+            <div className="mt-8 text-[11px] font-medium text-muted-foreground tracking-wider uppercase [writing-mode:vertical-lr] rotate-180">
+              Outline Editor
+            </div>
+          </div>
+        ) : (
+          <div className="w-[42%] min-w-[320px] max-w-[600px] h-full shrink-0 transition-all duration-300">
+            <QuickTextEditor
+              value={project.rawOutlineText}
+              onChange={setText}
+              project={project}
+              diagnostics={combinedDiagnostics}
+              onInsertSnippet={insertSnippet}
+              highlightedEntity={selectedEntityId}
+              onSelectEntity={setSelectedEntityId}
+              isMinimized={isEditorMinimized}
+              onToggleMinimize={() => setIsEditorMinimized(true)}
+              entityCount={{
+                classes: project.classes.length,
+                ui: project.uiComponents.length,
+                connections: project.connections.length,
+              }}
+            />
+          </div>
+        )}
+
+        <div className="flex-1 h-full overflow-hidden">
+          <ArchitectureCanvas
+            project={project}
+            onConnectWire={connectWire}
+            onNodeDragStop={setNodePosition}
+            onAutoLayout={setNodePositions}
+            onSelectEntity={setSelectedEntityId}
+            onUpdateEntityText={updateEntityText}
+            onInsertSnippet={insertSnippet}
+            selectedEntityId={selectedEntityId}
+            fitViewTrigger={fitViewTrigger}
+          />
+        </div>
+
+        <SyntaxDocPanel
+          isOpen={isSyntaxDocsOpen}
+          onClose={() => setIsSyntaxDocsOpen(false)}
+          onInsertSnippet={insertSnippet}
+        />
+      </div>
+
+      <ExportModal
+        project={project}
+        isOpen={isExportOpen}
+        onClose={() => setIsExportOpen(false)}
+      />
+
+      <AgentHandoffModal
+        project={project}
+        isOpen={isAgentHandoffOpen}
+        onClose={() => setIsAgentHandoffOpen(false)}
+      />
+
+      <ProjectModal
+        isOpen={isProjectOpen}
+        activeProjectId={project.id}
+        onClose={() => setIsProjectOpen(false)}
+        onSelectProject={id => void handleSelectProject(id)}
+        onCreateProject={name => void handleCreateProject(name)}
+      />
+
+      <CommandPalette
+        isOpen={isPaletteOpen}
+        onClose={() => setIsPaletteOpen(false)}
+        onInsertSnippet={insertSnippet}
+        onOpenExport={() => setIsExportOpen(true)}
+        onOpenAgent={() => setIsAgentHandoffOpen(true)}
+        onOpenProjects={() => setIsProjectOpen(true)}
+        onFitView={() => setFitViewTrigger(prev => prev + 1)}
+      />
+    </div>
+  );
+};
+
+/** Root draftr web application wrapped in theme context and an error boundary. */
 export default function App(): React.ReactElement {
   return (
-    <div className="h-screen w-screen flex items-center justify-center bg-background text-foreground">
-      <h1 className="text-xl font-semibold">draftr</h1>
-    </div>
+    <ThemeProvider defaultTheme="system">
+      <ErrorBoundary>
+        <AppContent />
+      </ErrorBoundary>
+    </ThemeProvider>
   );
 }
