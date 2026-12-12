@@ -21,12 +21,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  prepare:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     outputs:
       tag: v${{ steps.bump.outputs.version }}
+      version: ${{ steps.bump.outputs.version }}
     steps:
       - name: Verify release branch
         run: |
@@ -43,7 +44,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
@@ -81,44 +82,39 @@ jobs:
       - name: Build monorepo
         run: npm run build
 
-      - name: Package release assets
+      - name: Package release assets and dry-run npm
         run: |
           cp LICENSE.md apps/vscode/LICENSE.md
-          npm run package --workspace=draftr-vscode
+          npm run package --workspace=draftr
           rm -f apps/vscode/LICENSE.md
           (cd skills && zip -r "${RUNNER_TEMP}/draftr-skill-v${NEW_VERSION}.zip" draftr -x 'draftr/tests/*')
+          for dir in packages/*; do [ -f "$dir/package.json" ] && cp LICENSE.md "$dir/LICENSE.md"; done
+          npm publish --workspaces --access public --ignore-scripts --dry-run
+          rm -f packages/*/LICENSE.md
 
-      - name: Commit and push version bump
-        env:
-          HUSKY: '0'
+      - name: Stage release bundle
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add \
+          BUNDLE_DIR="${RUNNER_TEMP}/release-bundle"
+          rm -rf "$BUNDLE_DIR"
+          mkdir -p "$BUNDLE_DIR"
+          git diff -- \
             package.json \
             package-lock.json \
             packages/*/package.json \
             apps/*/package.json \
             .claude-plugin/marketplace.json \
             skills/draftr/SKILL.md \
-            CHANGELOG.md
-          git commit -m "chore(release): v${NEW_VERSION}"
-          git tag "v${NEW_VERSION}"
-          git push origin main
-          git push origin "v${NEW_VERSION}"
+            CHANGELOG.md > "$BUNDLE_DIR/release.patch"
+          cp apps/vscode/*.vsix "$BUNDLE_DIR/"
+          cp "${RUNNER_TEMP}/draftr-skill-v${NEW_VERSION}.zip" "$BUNDLE_DIR/"
+          cp "${RUNNER_TEMP}/RELEASE_NOTES.md" "$BUNDLE_DIR/"
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+      - name: Upload release bundle
+        uses: actions/upload-artifact@v7
         with:
-          tag_name: v${{ env.NEW_VERSION }}
-          name: Release v${{ env.NEW_VERSION }}
-          body_path: ${{ runner.temp }}/RELEASE_NOTES.md
-          files: |
-            apps/vscode/*.vsix
-            ${{ runner.temp }}/draftr-skill-v${{ env.NEW_VERSION }}.zip
-          fail_on_unmatched_files: true
-          draft: false
-          prerelease: false
+          name: release-bundle
+          path: ${{ runner.temp }}/release-bundle
+          retention-days: 1
 
       - name: Stage GitHub Pages site
         run: |
@@ -137,31 +133,54 @@ jobs:
         with:
           path: ${{ runner.temp }}/pages-site
 
-  deploy-pages:
-    needs: release
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
-
-  publish-npm:
-    needs: release
+  publish-vscode:
+    needs: prepare
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
     steps:
-      - name: Checkout release tag
+      - name: Checkout code
         uses: actions/checkout@v7
+
+      - name: Download release bundle
+        uses: actions/download-artifact@v8
         with:
-          ref: ${{ needs.release.outputs.tag }}
+          name: release-bundle
+          path: ${{ runner.temp }}/release-bundle
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install dependencies
+        env:
+          HUSKY: '0'
+        run: npm ci
+
+      - name: Publish to VS Code Marketplace
+        run: ./node_modules/.bin/vsce publish --oidc --packagePath "${RUNNER_TEMP}/release-bundle"/*.vsix --skip-duplicate
+
+  publish-npm:
+    needs: [prepare, publish-vscode]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Download release bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: release-bundle
+          path: ${{ runner.temp }}/release-bundle
+
+      - name: Apply release bump patch
+        run: git apply "${RUNNER_TEMP}/release-bundle/release.patch"
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -180,40 +199,69 @@ jobs:
       - name: Copy license to workspace packages
         run: for dir in packages/*; do [ -f "$dir/package.json" ] && cp LICENSE.md "$dir/LICENSE.md"; done
 
-      - name: Dry-run npm publish
-        run: npm publish --workspaces --access public --ignore-scripts --dry-run
-
       - name: Publish packages to npm
         run: npm publish --workspaces --access public --provenance --ignore-scripts
 
-  publish-vscode:
-    needs: release
+  deploy-pages:
+    needs: [prepare, publish-vscode, publish-npm]
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      pages: write
       id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout release tag
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  release:
+    needs: [prepare, publish-vscode, publish-npm, deploy-pages]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
         uses: actions/checkout@v7
         with:
-          ref: ${{ needs.release.outputs.tag }}
+          fetch-depth: 0
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - name: Download release bundle
+        uses: actions/download-artifact@v8
         with:
-          node-version: 24
-          cache: 'npm'
+          name: release-bundle
+          path: ${{ runner.temp }}/release-bundle
 
-      - name: Install dependencies
+      - name: Commit and push version bump
         env:
           HUSKY: '0'
-        run: npm ci
-
-      - name: Build and package VS Code extension
         run: |
-          npm run build:packages
-          cp LICENSE.md apps/vscode/LICENSE.md
-          npm run package --workspace=draftr-vscode
+          git apply "${RUNNER_TEMP}/release-bundle/release.patch"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add \
+            package.json \
+            package-lock.json \
+            packages/*/package.json \
+            apps/*/package.json \
+            .claude-plugin/marketplace.json \
+            skills/draftr/SKILL.md \
+            CHANGELOG.md
+          git commit -m "chore(release): ${{ needs.prepare.outputs.tag }}"
+          git tag "${{ needs.prepare.outputs.tag }}"
+          git push origin main
+          git push origin "${{ needs.prepare.outputs.tag }}"
 
-      - name: Publish to VS Code Marketplace
-        run: ./node_modules/.bin/vsce publish --oidc --packagePath apps/vscode/*.vsix --skip-duplicate
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          name: Release ${{ needs.prepare.outputs.tag }}
+          body_path: ${{ runner.temp }}/release-bundle/RELEASE_NOTES.md
+          files: |
+            ${{ runner.temp }}/release-bundle/*.vsix
+            ${{ runner.temp }}/release-bundle/draftr-skill-${{ needs.prepare.outputs.tag }}.zip
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false

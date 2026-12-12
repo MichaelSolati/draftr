@@ -44,7 +44,7 @@ Running `npm install` automatically installs all workspace dependencies and conf
 draftr is organized as an npm workspace monorepo:
 
 - `packages/`: Core parser/linter (`@draftr/core`), design tokens (`@draftr/theme`), language service (`@draftr/language-service`), and shared React Flow renderer (`@draftr/canvas`)
-- `apps/`: Web application (`@draftr/web`), VS Code extension (`draftr-vscode`), and Docusaurus documentation site (`@draftr/docs`)
+- `apps/`: Web application (`@draftr/web`), VS Code extension (`draftr`), and Docusaurus documentation site (`@draftr/docs`)
 - `skills/`: Universal agent skills and local handoff bridge (`npx skills add MichaelSolati/draftr`)
 
 ## Common commands
@@ -68,8 +68,8 @@ Run the following commands from the repository root:
 Automated releases run through [`.github/workflows/release.yml`](.github/workflows/release.yml) via manual `workflow_dispatch` on `main`:
 
 1. Open the **Actions** tab, select **Release**, and choose a `patch`, `minor`, or `major` bump.
-2. The workflow runs `lint`, `dupes`, and `coverage`, bumps all manifests with `bumpp`, updates `CHANGELOG.md`, builds the monorepo, and commits and tags `vX.Y.Z`.
-3. It publishes a GitHub Release with `draftr-vscode-X.Y.Z.vsix` and `draftr-skill-vX.Y.Z.zip` attached, publishes the `@draftr/*` packages to npm and `MichaelSolati.draftr-vscode` to the VS Code Marketplace via OIDC trusted publishing, and deploys the web application to `/` and the documentation site to `/docs/` via GitHub Pages (**Settings → Pages → Source: GitHub Actions**).
+2. The `prepare` job runs `lint`, `dupes`, and `coverage`, bumps all manifests with `bumpp`, updates `CHANGELOG.md`, builds the monorepo, packages `draftr-X.Y.Z.vsix` and `draftr-skill-vX.Y.Z.zip`, and runs an npm publish dry-run.
+3. The workflow then publishes `MichaelSolati.draftr` to the VS Code Marketplace and `@draftr/*` to npm via OIDC trusted publishing, deploys the web app to `/` and docs to `/docs/` via GitHub Pages (**Settings → Pages → Source: GitHub Actions**), and only commits/tags `vX.Y.Z` and creates the GitHub Release after every deploy succeeds.
 
 Continuous integration runs on every pull request and push to `main` via [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 

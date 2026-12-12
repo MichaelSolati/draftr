@@ -6,7 +6,7 @@ sidebar_position: 2
 
 # VS Code extension
 
-The draftr VS Code extension (`draftr-vscode`) provides syntax highlighting, architectural linting, language navigation, shared typing shortcuts, and a live beside-editor architecture diagram preview for `.draftr` files.
+The draftr VS Code extension (`MichaelSolati.draftr`) provides syntax highlighting, architectural linting, language navigation, shared typing shortcuts, and a live beside-editor architecture diagram preview for `.draftr` files.
 
 ## Features
 

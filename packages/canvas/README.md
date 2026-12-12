@@ -1,6 +1,6 @@
 # `@draftr/canvas`
 
-Shared React Flow architecture diagram renderer, custom entity nodes, and Dagre auto-layout engine used by `@draftr/web` and `draftr-vscode`.
+Shared React Flow architecture diagram renderer, custom entity nodes, and Dagre auto-layout engine used by `@draftr/web` and the VS Code extension (`apps/vscode`).
 
 ## Usage
 

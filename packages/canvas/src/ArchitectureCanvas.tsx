@@ -496,7 +496,7 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
   );
 };
 
-/** Interactive XYFlow architecture diagram shared across `@draftr/web` and `draftr-vscode`. */
+/** Interactive XYFlow architecture diagram shared across `@draftr/web` and `apps/vscode`. */
 export const ArchitectureCanvas: React.FC<ArchitectureCanvasProps> = props => (
   <ReactFlowProvider>
     <InnerCanvas {...props} />

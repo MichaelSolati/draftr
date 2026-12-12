@@ -34,7 +34,7 @@ describe('draftr VS Code extension scaffold', () => {
       };
     }>(path.join(EXTENSION_ROOT, 'package.json'));
 
-    expect(manifest.name).toBe('draftr-vscode');
+    expect(manifest.name).toBe('draftr');
     expect(manifest.displayName).toBe('draftr');
     expect(manifest.publisher).toBe('MichaelSolati');
     expect(manifest.activationEvents).toBeUndefined();
