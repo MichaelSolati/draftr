@@ -3,6 +3,8 @@
   "compilerOptions": {
     "outDir": "dist",
     "noEmit": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"],
     "typeRoots": ["../../node_modules/@types"]
   },
