@@ -1,0 +1,134 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump_type:
+        description: 'Version bump type'
+        required: true
+        default: 'patch'
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        env:
+          HUSKY: '0'
+        run: npm ci
+
+      - name: Run quality gates
+        run: |
+          npm run lint
+          npm run dupes
+          npm run coverage
+
+      - name: Bump version
+        env:
+          BUMP_TYPE: ${{ inputs.bump_type }}
+        run: |
+          npx bumpp --release "$BUMP_TYPE" --no-commit --no-tag --no-push -y
+          NEW_VERSION=$(node -p "require('./package.json').version")
+          echo "NEW_VERSION=$NEW_VERSION" >> "$GITHUB_ENV"
+
+      - name: Verify manifest consistency
+        run: npm run lint:syncpack
+
+      - name: Update changelog and release notes
+        run: |
+          npm run changelog
+          npx conventional-changelog -p conventionalcommits -r 1 --stdout > RELEASE_NOTES.md
+
+      - name: Build monorepo
+        run: npm run build
+
+      - name: Package release assets
+        run: |
+          npm run package --workspace=draftr-vscode
+          (cd skills && zip -r "${RUNNER_TEMP}/draftr-skill-v${NEW_VERSION}.zip" draftr -x 'draftr/tests/*')
+
+      - name: Commit and push version bump
+        env:
+          HUSKY: '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add \
+            package.json \
+            package-lock.json \
+            packages/*/package.json \
+            apps/*/package.json \
+            .claude-plugin/marketplace.json \
+            skills/draftr/SKILL.md \
+            CHANGELOG.md \
+            RELEASE_NOTES.md
+          git commit -m "chore(release): v${NEW_VERSION}"
+          git tag "v${NEW_VERSION}"
+          git push origin main
+          git push origin "v${NEW_VERSION}"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.NEW_VERSION }}
+          name: Release v${{ env.NEW_VERSION }}
+          body_path: RELEASE_NOTES.md
+          files: |
+            apps/vscode/*.vsix
+            ${{ runner.temp }}/draftr-skill-v${{ env.NEW_VERSION }}.zip
+          draft: false
+          prerelease: false
+
+      - name: Stage GitHub Pages site
+        run: |
+          SITE_DIR="${RUNNER_TEMP}/pages-site"
+          rm -rf "$SITE_DIR"
+          mkdir -p "$SITE_DIR/docs"
+          cp -r apps/web/dist/. "$SITE_DIR/"
+          cp -r apps/docs/build/. "$SITE_DIR/docs/"
+          touch "$SITE_DIR/.nojekyll"
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/pages-site
+
+  deploy-pages:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
