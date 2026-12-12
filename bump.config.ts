@@ -1,3 +1,5 @@
+import {execSync} from 'node:child_process';
+
 import {defineConfig} from 'bumpp';
 
 export default defineConfig({
@@ -10,5 +12,10 @@ export default defineConfig({
     'skills/draftr/SKILL.md',
   ],
   all: true,
-  execute: 'npm run fix:syncpack && npm install --package-lock-only --ignore-scripts',
+  execute: () => {
+    execSync('npm run fix:syncpack', {stdio: 'inherit'});
+    execSync('npm install --package-lock-only --ignore-scripts', {
+      stdio: 'inherit',
+    });
+  },
 });
