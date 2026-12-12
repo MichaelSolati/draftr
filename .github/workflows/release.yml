@@ -22,18 +22,24 @@ concurrency:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - name: Verify release branch
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::error::Release workflow must be dispatched from main (got ${GITHUB_REF})."
+            exit 1
+          fi
+
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: 'npm'
@@ -42,6 +48,9 @@ jobs:
         env:
           HUSKY: '0'
         run: npm ci
+
+      - name: Build workspace packages
+        run: npm run build:packages
 
       - name: Run quality gates
         run: |
@@ -94,7 +103,7 @@ jobs:
           git push origin "v${NEW_VERSION}"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ env.NEW_VERSION }}
           name: Release v${{ env.NEW_VERSION }}
@@ -102,6 +111,7 @@ jobs:
           files: |
             apps/vscode/*.vsix
             ${{ runner.temp }}/draftr-skill-v${{ env.NEW_VERSION }}.zip
+          fail_on_unmatched_files: true
           draft: false
           prerelease: false
 
@@ -112,10 +122,9 @@ jobs:
           mkdir -p "$SITE_DIR/docs"
           cp -r apps/web/dist/. "$SITE_DIR/"
           cp -r apps/docs/build/. "$SITE_DIR/docs/"
-          touch "$SITE_DIR/.nojekyll"
 
       - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/pages-site
 
@@ -131,4 +140,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

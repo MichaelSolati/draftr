@@ -18,10 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: 'npm'
@@ -31,6 +31,9 @@ jobs:
           HUSKY: '0'
         run: npm ci
 
+      - name: Build monorepo
+        run: npm run build
+
       - name: Run linters and type checks
         run: npm run lint
 
@@ -39,6 +42,3 @@ jobs:
 
       - name: Run tests and coverage gate
         run: npm run coverage
-
-      - name: Build monorepo
-        run: npm run build
