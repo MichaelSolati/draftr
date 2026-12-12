@@ -1,6 +1,7 @@
 import {fireEvent, render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
+import {version as APP_VERSION} from '../../../package.json';
 import {ThemeProvider} from '../theme/ThemeProvider';
 import {TopNav} from './TopNav';
 
@@ -27,6 +28,11 @@ describe('TopNav', () => {
     );
 
     expect(screen.getByText('draftr')).toBeDefined();
+    const versionLink = screen.getByRole('link', {name: `v${APP_VERSION}`});
+    expect(versionLink.getAttribute('href')).toBe(
+      `https://github.com/MichaelSolati/draftr/releases/tag/v${APP_VERSION}`
+    );
+    expect(versionLink.getAttribute('rel')).toBe('noopener noreferrer');
     expect(screen.queryByText('Import')).toBeNull();
     expect(screen.queryByText('Scaffold Code')).toBeNull();
 

@@ -1,6 +1,13 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 import type * as Preset from '@docusaurus/preset-classic';
 import type {Config} from '@docusaurus/types';
 import {draftrDarkPrismTheme, draftrLightPrismTheme} from '@draftr/theme';
+
+const {version: DOCS_VERSION} = JSON.parse(
+  fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')
+) as {version: string};
 
 const config: Config = {
   title: 'draftr Docs',
@@ -111,6 +118,12 @@ const config: Config = {
           label: 'Documentation',
         },
         {
+          href: `https://github.com/MichaelSolati/draftr/releases/tag/v${DOCS_VERSION}`,
+          label: `v${DOCS_VERSION}`,
+          position: 'right',
+          className: 'navbar-version-badge',
+        },
+        {
           href: 'https://michaelsolati.github.io/draftr/',
           label: 'Launch App',
           position: 'right',
@@ -156,7 +169,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} draftr. Built with Docusaurus.`,
+      copyright: `Copyright © ${new Date().getFullYear()} draftr v${DOCS_VERSION}. Built with Docusaurus.`,
     },
     prism: {
       theme: draftrLightPrismTheme,

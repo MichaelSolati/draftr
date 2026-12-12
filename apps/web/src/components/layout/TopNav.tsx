@@ -10,9 +10,11 @@ import {
 } from 'lucide-react';
 import React from 'react';
 
+import {version as APP_VERSION} from '../../../package.json';
 import {ThemeToggle} from '../theme/ThemeToggle';
 
 const DOCS_URL = 'https://michaelsolati.github.io/draftr/docs/';
+const RELEASE_URL = `https://github.com/MichaelSolati/draftr/releases/tag/v${APP_VERSION}`;
 
 export interface TopNavProps {
   projectName: string;
@@ -42,6 +44,15 @@ export const TopNav: React.FC<TopNavProps> = ({
             <Layers className="h-4 w-4" />
           </div>
           <span className="hidden sm:inline">draftr</span>
+          <a
+            href={RELEASE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`Release v${APP_VERSION}`}
+            className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium text-muted-foreground bg-muted/60 border border-border hover:text-foreground hover:bg-muted transition-colors"
+          >
+            v{APP_VERSION}
+          </a>
         </div>
 
         <div className="h-4 w-[1px] bg-border shrink-0" />
