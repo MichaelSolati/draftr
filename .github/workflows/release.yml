@@ -83,7 +83,9 @@ jobs:
 
       - name: Package release assets
         run: |
+          cp LICENSE.md apps/vscode/LICENSE.md
           npm run package --workspace=draftr-vscode
+          rm -f apps/vscode/LICENSE.md
           (cd skills && zip -r "${RUNNER_TEMP}/draftr-skill-v${NEW_VERSION}.zip" draftr -x 'draftr/tests/*')
 
       - name: Commit and push version bump
@@ -183,3 +185,35 @@ jobs:
 
       - name: Publish packages to npm
         run: npm publish --workspaces --access public --provenance --ignore-scripts
+
+  publish-vscode:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install dependencies
+        env:
+          HUSKY: '0'
+        run: npm ci
+
+      - name: Build and package VS Code extension
+        run: |
+          npm run build:packages
+          cp LICENSE.md apps/vscode/LICENSE.md
+          npm run package --workspace=draftr-vscode
+
+      - name: Publish to VS Code Marketplace
+        run: ./node_modules/.bin/vsce publish --oidc --packagePath apps/vscode/*.vsix --skip-duplicate

@@ -69,7 +69,7 @@ Automated releases run through [`.github/workflows/release.yml`](.github/workflo
 
 1. Open the **Actions** tab, select **Release**, and choose a `patch`, `minor`, or `major` bump.
 2. The workflow runs `lint`, `dupes`, and `coverage`, bumps all manifests with `bumpp`, updates `CHANGELOG.md`, builds the monorepo, and commits and tags `vX.Y.Z`.
-3. It publishes a GitHub Release with `draftr-vscode-X.Y.Z.vsix` and `draftr-skill-vX.Y.Z.zip` attached, then deploys the web application to `/` and the documentation site to `/docs/` via GitHub Pages (**Settings → Pages → Source: GitHub Actions**).
+3. It publishes a GitHub Release with `draftr-vscode-X.Y.Z.vsix` and `draftr-skill-vX.Y.Z.zip` attached, publishes the `@draftr/*` packages to npm and `MichaelSolati.draftr-vscode` to the VS Code Marketplace via OIDC trusted publishing, and deploys the web application to `/` and the documentation site to `/docs/` via GitHub Pages (**Settings → Pages → Source: GitHub Actions**).
 
 Continuous integration runs on every pull request and push to `main` via [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 

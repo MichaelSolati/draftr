@@ -19,6 +19,7 @@ describe('draftr VS Code extension scaffold', () => {
     const manifest = readJson<{
       name: string;
       displayName: string;
+      publisher: string;
       activationEvents?: string[];
       contributes: {
         languages: Array<{
@@ -35,6 +36,7 @@ describe('draftr VS Code extension scaffold', () => {
 
     expect(manifest.name).toBe('draftr-vscode');
     expect(manifest.displayName).toBe('draftr');
+    expect(manifest.publisher).toBe('MichaelSolati');
     expect(manifest.activationEvents).toBeUndefined();
 
     const commandIds = manifest.contributes.commands.map(c => c.command);
