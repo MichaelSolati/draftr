@@ -69,10 +69,10 @@ jobs:
       - name: Verify manifest consistency
         run: npm run lint:syncpack
 
-      - name: Update changelog and release notes
+      - name: Update changelog and generate release notes
         run: |
           npm run changelog
-          npx conventional-changelog -p conventionalcommits -r 1 --stdout > RELEASE_NOTES.md
+          npx conventional-changelog -p conventionalcommits -i /dev/null -r 1 --stdout > "${RUNNER_TEMP}/RELEASE_NOTES.md"
 
       - name: Build monorepo
         run: npm run build
@@ -95,8 +95,7 @@ jobs:
             apps/*/package.json \
             .claude-plugin/marketplace.json \
             skills/draftr/SKILL.md \
-            CHANGELOG.md \
-            RELEASE_NOTES.md
+            CHANGELOG.md
           git commit -m "chore(release): v${NEW_VERSION}"
           git tag "v${NEW_VERSION}"
           git push origin main
@@ -107,7 +106,7 @@ jobs:
         with:
           tag_name: v${{ env.NEW_VERSION }}
           name: Release v${{ env.NEW_VERSION }}
-          body_path: RELEASE_NOTES.md
+          body_path: ${{ runner.temp }}/RELEASE_NOTES.md
           files: |
             apps/vscode/*.vsix
             ${{ runner.temp }}/draftr-skill-v${{ env.NEW_VERSION }}.zip

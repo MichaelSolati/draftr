@@ -68,7 +68,7 @@ Run the following commands from the repository root:
 Automated releases run through [`.github/workflows/release.yml`](.github/workflows/release.yml) via manual `workflow_dispatch` on `main`:
 
 1. Open the **Actions** tab, select **Release**, and choose a `patch`, `minor`, or `major` bump.
-2. The workflow runs `lint`, `dupes`, and `coverage`, bumps all manifests with `bumpp`, updates `CHANGELOG.md` and `RELEASE_NOTES.md`, builds the monorepo, and commits and tags `vX.Y.Z`.
+2. The workflow runs `lint`, `dupes`, and `coverage`, bumps all manifests with `bumpp`, updates `CHANGELOG.md`, builds the monorepo, and commits and tags `vX.Y.Z`.
 3. It publishes a GitHub Release with `draftr-vscode-X.Y.Z.vsix` and `draftr-skill-vX.Y.Z.zip` attached, then deploys the web application to `/` and the documentation site to `/docs/` via GitHub Pages (**Settings → Pages → Source: GitHub Actions**).
 
 Continuous integration runs on every pull request and push to `main` via [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
