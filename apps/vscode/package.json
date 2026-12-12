@@ -1,7 +1,7 @@
 {
   "name": "draftr-vscode",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Language support, syntax highlighting, and architecture linting for draftr (.draftr) files",
   "license": "MIT",
   "author": "Michael Solati <mkslt04@gmail.com>",

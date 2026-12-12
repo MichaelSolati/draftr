@@ -1,7 +1,7 @@
 {
   "name": "@draftr/docs",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Official Docusaurus documentation site for the draftr architecture specification language",
   "license": "MIT",
   "author": "Michael Solati <mkslt04@gmail.com>",

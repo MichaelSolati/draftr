@@ -1,6 +1,6 @@
 {
   "name": "@draftr/canvas",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Shared interactive React Flow architecture diagram renderer for draftr",
   "license": "MIT",
   "author": "Michael Solati <mkslt04@gmail.com>",

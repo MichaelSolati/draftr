@@ -11,7 +11,7 @@ license: MIT
 compatibility: "Local bridge mode requires Node.js >=22. Remote/chat clipboard mode requires no runtime."
 metadata:
   author: Michael Solati
-  version: "0.0.0"
+  version: "0.0.1"
 ---
 
 # draftr

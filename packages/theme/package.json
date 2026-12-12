@@ -1,6 +1,6 @@
 {
   "name": "@draftr/theme",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Centralized design tokens and syntax themes for the draftr architecture language",
   "license": "MIT",
   "author": "Michael Solati <mkslt04@gmail.com>",

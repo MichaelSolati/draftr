@@ -1,7 +1,7 @@
 {
   "name": "@draftr/web",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Interactive visual architecture specification canvas and outline editor for draftr",
   "license": "MIT",
   "author": "Michael Solati <mkslt04@gmail.com>",
