@@ -10,5 +10,5 @@ export default defineConfig({
     'skills/draftr/SKILL.md',
   ],
   all: true,
-  execute: 'npm install --package-lock-only --ignore-scripts',
+  execute: 'npm run fix:syncpack && npm install --package-lock-only --ignore-scripts',
 });

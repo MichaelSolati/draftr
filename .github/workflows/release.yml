@@ -25,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      tag: v${{ steps.bump.outputs.version }}
     steps:
       - name: Verify release branch
         run: |
@@ -59,12 +61,14 @@ jobs:
           npm run coverage
 
       - name: Bump version
+        id: bump
         env:
           BUMP_TYPE: ${{ inputs.bump_type }}
         run: |
           npx bumpp --release "$BUMP_TYPE" --no-commit --no-tag --no-push -y
           NEW_VERSION=$(node -p "require('./package.json').version")
           echo "NEW_VERSION=$NEW_VERSION" >> "$GITHUB_ENV"
+          echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Verify manifest consistency
         run: npm run lint:syncpack
@@ -144,3 +148,38 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  publish-npm:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install dependencies
+        env:
+          HUSKY: '0'
+        run: npm ci
+
+      - name: Build workspace packages
+        run: npm run build:packages
+
+      - name: Copy license to workspace packages
+        run: for dir in packages/*; do [ -f "$dir/package.json" ] && cp LICENSE.md "$dir/LICENSE.md"; done
+
+      - name: Dry-run npm publish
+        run: npm publish --workspaces --access public --ignore-scripts --dry-run
+
+      - name: Publish packages to npm
+        run: npm publish --workspaces --access public --provenance --ignore-scripts

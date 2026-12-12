@@ -8,7 +8,7 @@
   "readme": "README.md",
   "repository": {
     "type": "git",
-    "url": "https://github.com/MichaelSolati/draftr.git"
+    "url": "git+https://github.com/MichaelSolati/draftr.git"
   },
   "bugs": {
     "url": "https://github.com/MichaelSolati/draftr/issues"
@@ -34,7 +34,7 @@
     "dupes": "jscpd .",
     "fix": "run-p fix:*",
     "fix:gts": "gts fix && npm run fix:gts --workspaces --if-present",
-    "fix:syncpack": "syncpack fix && syncpack format",
+    "fix:syncpack": "syncpack fix && syncpack fix && syncpack format",
     "graphify": "graphify update .",
     "lint": "run-p lint:*",
     "lint:gts": "gts lint && npm run lint:gts --workspaces --if-present",

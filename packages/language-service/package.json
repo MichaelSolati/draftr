@@ -7,7 +7,7 @@
   "homepage": "https://github.com/MichaelSolati/draftr/tree/main/packages/language-service#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/MichaelSolati/draftr.git",
+    "url": "git+https://github.com/MichaelSolati/draftr.git",
     "directory": "packages/language-service"
   },
   "bugs": {
@@ -46,7 +46,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@draftr/core": "*"
+    "@draftr/core": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

@@ -1,10 +1,17 @@
 {
-  "versionGroups": [
+  "semverGroups": [
     {
-      "label": "Internal workspace dependencies use wildcard",
+      "label": "Internal workspace dependencies use caret range",
       "dependencies": ["@draftr/*"],
       "dependencyTypes": ["prod", "dev"],
-      "pinVersion": "*"
+      "range": "^"
+    }
+  ],
+  "versionGroups": [
+    {
+      "label": "Peer dependencies allow broader compatible ranges",
+      "dependencyTypes": ["peer"],
+      "isIgnored": true
     }
   ],
   "sortAz": [
