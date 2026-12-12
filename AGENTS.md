@@ -1,6 +1,18 @@
 # draftr Repository Agent Guidelines
 
-## 1. Monorepo Quality Gates & Verification
+## 1. Core Library & Documentation Synchronization
+Any agent modifying or extending the draftr specification language in `packages/core` (`@draftr/core`) must synchronize all documentation surfaces in the same change:
+
+- **Entity declarations and keywords**: Update `apps/docs/docs/syntax/objects/*.md` and `apps/docs/docs/syntax/overview.md`.
+- **Relationships and connectors**: Update `apps/docs/docs/syntax/relationships.md` and `apps/docs/docs/syntax/operators.md`.
+- **Visibility, modifiers, and shortcuts**: Update `apps/docs/docs/syntax/modifiers.md` and `packages/language-service/src/shortcuts.ts`.
+- **Polymorphism and contracts**: Update `apps/docs/docs/syntax/polymorphism.md`.
+- **Grammar and linter rules**: Update `apps/docs/docs/reference/grammar.md` and `apps/docs/docs/reference/linter-rules.md`.
+- **In-app and agent references**: Keep `apps/web/src/components/layout/SyntaxDocPanel.tsx` and `skills/draftr/references/dsl-reference.md` (directly imported by `apps/docs/docs/reference/quick-reference.mdx`) aligned; `skills/draftr/tests/docs-sync.test.ts` validates every `draftr` code block against `parseOutline()`.
+
+---
+
+## 2. Monorepo Quality Gates & Verification
 Before committing or marking tasks complete, all agents must verify that the monorepo quality gates pass:
 
 1. **Type Checking**: `npm run lint:typescript` must report 0 type errors.
@@ -13,7 +25,7 @@ Before committing or marking tasks complete, all agents must verify that the mon
 
 ---
 
-## 2. Knowledge Graph (`graphify`)
+## 3. Knowledge Graph (`graphify`)
 This project maintains a codebase knowledge graph at `graphify-out/` with node clusters, community structure, and cross-file relationships:
 
 - For codebase questions, first run `graphify query "<question>"` when `graphify-out/graph.json` exists.

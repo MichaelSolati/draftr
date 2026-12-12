@@ -63,8 +63,15 @@ The bridge prints `AgentHandoffPayload` JSON to `stdout`. **Copy Prompt** provid
   "rawOutlineText": "...",
   "classes": [],
   "uiComponents": [],
+  "tables": [],
+  "apiRoutes": [],
+  "events": [],
+  "states": [],
+  "functions": [],
   "connections": [],
+  "architectureIssues": [],
   "mermaidClassDiagram": "...",
+  "mermaidERDiagram": "...",
   "mermaidFlowchart": "...",
   "updatedAt": 1234567890
 }
@@ -73,10 +80,11 @@ The bridge prints `AgentHandoffPayload` JSON to `stdout`. **Copy Prompt** provid
 The payload includes these fields:
 
 - `rawOutlineText`: Authoritative draftr DSL source text.
-- `classes`: Parsed class, interface, abstract class, type, and function definitions with members, visibility, `superClass`, and `interfaces`.
+- `classes`, `functions`: Parsed class, interface, abstract class, type, and standalone function definitions with members, visibility, `superClass`, and `interfaces`.
 - `uiComponents`: UI hierarchy with single-owner parent/child nesting, shared `renderedComponents`, and `boundLogicEntities`.
-- `connections`: Graph edges (`invokes`, `binds`, `render`, `inherits`, `implements`, `foreignKey`, `emits`).
-- `mermaidClassDiagram` and `mermaidFlowchart`: Generated Mermaid diagrams for documentation.
+- `tables`, `apiRoutes`, `events`, `states`: Parsed relational tables, REST endpoints, event topics, and client state slices.
+- `connections` and `architectureIssues`: Graph edges (`invokes`, `binds`, `render`, `inherits`, `implements`, `foreignKey`, `emits`, `query`, `mutate`) plus architectural linter diagnostics.
+- `mermaidClassDiagram`, `mermaidERDiagram`, and `mermaidFlowchart`: Generated Mermaid diagrams for documentation.
 
 After you receive the specification, complete these steps:
 

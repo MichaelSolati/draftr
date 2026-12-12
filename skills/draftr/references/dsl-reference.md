@@ -21,8 +21,8 @@ abstract class BaseService
 class AuthService extends BaseService implements Repository
   token: string
   login(creds: Credentials): Session
-    call Database.query(creds.email)
-    emit UserLoggedIn(creds.email)
+    query Database.findByEmail(creds)
+    emit UserLoggedIn(creds)
   private hashPassword(raw: string): string
 
 function calculateTax(amount: number): number
@@ -64,7 +64,7 @@ Supported UI syntax:
 
 ## Database tables and constraints
 
-Declare relational tables with `db` (or `table`) and prefix column modifiers:
+Declare relational tables with `db` and prefix column modifiers:
 
 ```draftr
 db Users
@@ -80,7 +80,7 @@ db Orders
 
 Supported database syntax:
 
-- **Keyword**: `db TableName` or `table TableName`.
+- **Keyword**: `db TableName`.
 - **Prefix modifiers**: `pk`, `fk`, `unique`, `nullable`, `index`, and `default`.
 - **Foreign keys**: Reference the target table and column directly as `TargetTable.column`.
 
@@ -108,7 +108,7 @@ event UserRegistered(UserEvent) -> UserService.sendWelcome
 
 class UserService
   register(user: User): void
-    emit UserRegistered(user.id)
+    emit UserRegistered(user)
 ```
 
 Supported event syntax:

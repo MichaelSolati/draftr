@@ -31,29 +31,74 @@ describe('handoff agent utilities', () => {
       },
     ],
     uiComponents: [],
+    tables: [
+      {
+        id: 'table-Orders',
+        name: 'Orders',
+        columns: [{name: 'id', type: 'uuid', isPrimary: true}],
+      },
+    ],
+    apiRoutes: [
+      {
+        id: 'api-_orders',
+        path: '/orders',
+        endpoints: [{method: 'POST', name: '/create'}],
+      },
+    ],
+    events: [{id: 'event-OrderPlaced', name: 'OrderPlaced', targets: []}],
+    states: [
+      {
+        id: 'state-CartState',
+        name: 'CartState',
+        fields: [{name: 'items', type: 'string[]'}],
+      },
+    ],
+    functions: [
+      {
+        id: 'fn-calcTax',
+        name: 'calcTax',
+        visibility: 'public',
+        parameters: [],
+        returnType: 'number',
+      },
+    ],
     connections: [],
     createdAt: 1000,
     updatedAt: 2000,
   };
 
-  it('builds a valid agent handoff payload', () => {
+  it('builds a complete agent handoff payload covering all domains and diagrams', () => {
     const payload = buildAgentHandoffPayload(mockProject);
     expect(payload.projectId).toBe('proj-123');
     expect(payload.projectName).toBe('OrderProcessing');
     expect(payload.rawOutlineText).toContain('OrderService');
+    expect(payload.tables).toHaveLength(1);
+    expect(payload.apiRoutes).toHaveLength(1);
+    expect(payload.events).toHaveLength(1);
+    expect(payload.states).toHaveLength(1);
+    expect(payload.functions).toHaveLength(1);
+    expect(Array.isArray(payload.architectureIssues)).toBe(true);
     expect(payload.mermaidClassDiagram).toContain('classDiagram');
+    expect(payload.mermaidERDiagram).toContain('erDiagram');
     expect(payload.mermaidFlowchart).toContain('flowchart');
   });
 
-  it('formats clipboard prompt with XML specification tags', () => {
+  it('formats clipboard prompt with XML specification tags for all domains', () => {
     const prompt = formatClipboardPrompt(mockProject);
     expect(prompt).toContain(
       '<draftr_specification project="OrderProcessing">'
     );
     expect(prompt).toContain('<raw_outline>');
     expect(prompt).toContain('<mermaid_class_diagram>');
+    expect(prompt).toContain('<mermaid_er_diagram>');
     expect(prompt).toContain('<mermaid_flowchart>');
     expect(prompt).toContain('<data_contract_json>');
+    expect(prompt).toContain('"tables"');
+    expect(prompt).toContain('"apiRoutes"');
+    expect(prompt).toContain('"events"');
+    expect(prompt).toContain('"states"');
+    expect(prompt).toContain('"functions"');
+    expect(prompt).toContain('"architectureIssues"');
     expect(prompt).toContain('</draftr_specification>');
   });
 

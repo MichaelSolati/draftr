@@ -43,8 +43,8 @@ Running `npm install` automatically installs all workspace dependencies and conf
 
 draftr is organized as an npm workspace monorepo:
 
-- `packages/`: Core libraries and shared utilities
-- `apps/`: Applications and developer extensions
+- `packages/`: Core parser/linter (`@draftr/core`), design tokens (`@draftr/theme`), language service (`@draftr/language-service`), and shared React Flow renderer (`@draftr/canvas`)
+- `apps/`: Web application (`@draftr/web`), VS Code extension (`draftr-vscode`), and Docusaurus documentation site (`@draftr/docs`)
 - `skills/`: Universal agent skills and local handoff bridge (`npx skills add MichaelSolati/draftr`)
 
 ## Common commands
@@ -52,6 +52,8 @@ draftr is organized as an npm workspace monorepo:
 Run the following commands from the repository root:
 
 - `npm run dev`: Starts the local Vite development server for the web application.
+- `npm run docs:dev`: Starts the local Docusaurus development server for the documentation site.
+- `npm run docs:build`: Builds the static Docusaurus documentation site.
 - `npm run build`: Builds all packages and applications across the monorepo.
 - `npm test`: Runs Vitest across all workspaces.
 - `npm run lint`: Runs TypeScript type checking, GTS linter, and syncpack dependency consistency checks.

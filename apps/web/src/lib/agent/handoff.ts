@@ -1,22 +1,32 @@
 import {
+  type ArchitectureLintIssue,
   type ArchitectureProject,
   exportToMermaidClassDiagram,
+  exportToMermaidERDiagram,
   exportToMermaidFlowchart,
+  lintArchitecture,
 } from '@draftr/core';
 
 const DEFAULT_BRIDGE_PORT = '4318';
 const MIN_USER_PORT = 1024;
 const MAX_TCP_PORT = 65535;
 
-/** Structured specification payload sent to a coding agent bridge. */
+/** Complete specification payload sent to a coding agent bridge or clipboard prompt. */
 export interface AgentHandoffPayload {
   projectId: string;
   projectName: string;
   rawOutlineText: string;
   classes: ArchitectureProject['classes'];
   uiComponents: ArchitectureProject['uiComponents'];
+  tables: NonNullable<ArchitectureProject['tables']>;
+  apiRoutes: NonNullable<ArchitectureProject['apiRoutes']>;
+  events: NonNullable<ArchitectureProject['events']>;
+  states: NonNullable<ArchitectureProject['states']>;
+  functions: NonNullable<ArchitectureProject['functions']>;
   connections: ArchitectureProject['connections'];
+  architectureIssues: ArchitectureLintIssue[];
   mermaidClassDiagram: string;
+  mermaidERDiagram: string;
   mermaidFlowchart: string;
   updatedAt: number;
 }
@@ -43,8 +53,8 @@ export function resolveBridgePort(search: string): string {
 }
 
 /**
- * Builds the JSON-serializable handoff payload for an architecture project,
- * including generated Mermaid class and flow diagrams.
+ * Builds the complete JSON-serializable handoff payload for an architecture
+ * project, including all entity domains, linter issues, and Mermaid diagrams.
  *
  * @param project - Active architecture project.
  * @returns Payload ready for clipboard formatting or HTTP bridge delivery.
@@ -58,8 +68,15 @@ export function buildAgentHandoffPayload(
     rawOutlineText: project.rawOutlineText,
     classes: project.classes,
     uiComponents: project.uiComponents,
+    tables: project.tables ?? [],
+    apiRoutes: project.apiRoutes ?? [],
+    events: project.events ?? [],
+    states: project.states ?? [],
+    functions: project.functions ?? [],
     connections: project.connections,
+    architectureIssues: lintArchitecture(project),
     mermaidClassDiagram: exportToMermaidClassDiagram(project),
+    mermaidERDiagram: exportToMermaidERDiagram(project),
     mermaidFlowchart: exportToMermaidFlowchart(project),
     updatedAt: project.updatedAt,
   };
@@ -70,13 +87,25 @@ export function buildAgentHandoffPayload(
  * any coding agent.
  *
  * @param project - Active architecture project.
- * @returns XML prompt containing the raw outline, Mermaid diagrams, and JSON AST.
+ * @returns XML prompt containing the raw outline, Mermaid diagrams, and full JSON AST.
  */
 export function formatClipboardPrompt(project: ArchitectureProject): string {
   const payload = buildAgentHandoffPayload(project);
+  const dataContract = {
+    classes: payload.classes,
+    uiComponents: payload.uiComponents,
+    tables: payload.tables,
+    apiRoutes: payload.apiRoutes,
+    events: payload.events,
+    states: payload.states,
+    functions: payload.functions,
+    connections: payload.connections,
+    architectureIssues: payload.architectureIssues,
+  };
+
   return `<draftr_specification project="${payload.projectName}">
 <overview>
-Implement this software system following the architecture graph, domain classes, method signatures, UI hierarchy, and invocation call paths specified below.
+Implement this software system following the architecture graph, domain entities, database tables, API routes, UI hierarchy, events, client state slices, and invocation call paths specified below.
 </overview>
 
 <raw_outline>
@@ -87,12 +116,16 @@ ${payload.rawOutlineText}
 ${payload.mermaidClassDiagram}
 </mermaid_class_diagram>
 
+<mermaid_er_diagram>
+${payload.mermaidERDiagram}
+</mermaid_er_diagram>
+
 <mermaid_flowchart>
 ${payload.mermaidFlowchart}
 </mermaid_flowchart>
 
 <data_contract_json>
-${JSON.stringify({classes: payload.classes, uiComponents: payload.uiComponents, connections: payload.connections}, null, 2)}
+${JSON.stringify(dataContract, null, 2)}
 </data_contract_json>
 </draftr_specification>`;
 }
