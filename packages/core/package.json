@@ -1,6 +1,6 @@
 {
   "name": "@draftr/core",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Core AST specification, Lezer grammar, parser, linter, and exporter for the draftr architecture language",
   "license": "MIT",
   "author": "Michael Solati <mkslt04@gmail.com>",

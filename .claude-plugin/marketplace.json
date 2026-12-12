@@ -7,7 +7,7 @@
     {
       "name": "draftr",
       "description": "Design software architectures visually in draftr and hand them off to your coding agent.",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "source": "./skills",
       "strict": false,
       "skills": [

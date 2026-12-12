@@ -11,7 +11,7 @@ license: MIT
 compatibility: "Local bridge mode requires Node.js >=22. Remote/chat clipboard mode requires no runtime."
 metadata:
   author: Michael Solati
-  version: "0.0.1"
+  version: "0.0.2"
 ---
 
 # draftr
@@ -41,7 +41,7 @@ If you have local terminal access on the user's machine, use the loopback bridge
 
 ### Remote, headless, or cloud sandbox (SSH, remote container, cloud chat)
 
-If the agent runs on a remote host or container whose `127.0.0.1` loopback can't receive requests from the user's browser, use clipboard handoff:
+If the agent runs on a remote host or container whose `127.0.0.2` loopback can't receive requests from the user's browser, use clipboard handoff:
 
 1. Don't run `scripts/bridge.js`.
 2. Send the user to [draftr](https://michaelsolati.github.io/draftr/) (optionally include a starter `.draftr` outline drafted from `references/dsl-reference.md`).

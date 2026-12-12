@@ -1,3 +1,18 @@
+## [0.0.2](https://github.com/MichaelSolati/draftr/compare/v0.0.1...v0.0.2) (2026-12-12)
+
+### Features
+
+* **release:** add npm OIDC publishing job and align workspace manifests ([eb53423](https://github.com/MichaelSolati/draftr/commit/eb5342306c089df469f1aaa8187294ddee996037))
+* **vscode:** set MichaelSolati publisher and add Marketplace OIDC publish ([b1a475d](https://github.com/MichaelSolati/draftr/commit/b1a475da0dc7fb980e466b3137aac099827bb112))
+* **web:** add responsive mobile layout, docs links, and auto-generated llms.txt ([6089586](https://github.com/MichaelSolati/draftr/commit/6089586b7c3b2485e0f52f19e57025ff063f062d))
+* **web:** display release version badge in web app and docs UI ([d741c4f](https://github.com/MichaelSolati/draftr/commit/d741c4fdf88494d97f0d74a5ce39fb0a10c38392))
+
+### Bug Fixes
+
+* **release:** generate single-release notes in temp dir and drop tracked RELEASE_NOTES.md ([20e1b98](https://github.com/MichaelSolati/draftr/commit/20e1b98f105ec2fa9ce25876d27501608ce9d867))
+* **release:** rename vscode extension to draftr and gate GitHub release ([feee469](https://github.com/MichaelSolati/draftr/commit/feee4698c02d4e6b61b0fc36c3e20ce4c9c19961))
+* **release:** run bumpp execute hook via function instead of shell string ([a802b73](https://github.com/MichaelSolati/draftr/commit/a802b73a0dda93bf0173c695033fdeb4058a4967))
+
 ## 0.0.1 (2026-12-12)
 
 ### Features

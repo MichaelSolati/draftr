@@ -1,7 +1,7 @@
 {
   "name": "@draftr/docs",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Official Docusaurus documentation site for the draftr architecture specification language",
   "license": "MIT",
   "author": "Michael Solati <mkslt04@gmail.com>",
@@ -35,7 +35,7 @@
   "dependencies": {
     "@docusaurus/core": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
-    "@draftr/theme": "^0.0.1",
+    "@draftr/theme": "^0.0.2",
     "@mdx-js/react": "^3.1.0",
     "@signalwire/docusaurus-plugin-llms-txt": "^1.2.2",
     "clsx": "^2.1.1",
