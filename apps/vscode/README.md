@@ -31,3 +31,12 @@ ui LoginForm
   binds AuthService
   render ui.Button
 ```
+
+## Build and package
+
+Run the following commands from the repository root to compile the extension bundle, webview assets, and themes or package a local `.vsix` archive:
+
+```sh
+npm run build --workspace=draftr-vscode
+npm run package --workspace=draftr-vscode
+```

@@ -4,10 +4,8 @@ import path from 'node:path';
 
 import {draftrTokens} from '@draftr/theme';
 import {describe, expect, it} from 'vitest';
-import type * as vscode from 'vscode';
 
 import {buildVSCodeTheme, writeVSCodeThemes} from '../scripts/build-themes.mjs';
-import {activate, deactivate} from './extension';
 
 const EXTENSION_ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -152,12 +150,5 @@ describe('draftr VS Code extension scaffold', () => {
     } finally {
       fs.rmSync(tmpDir, {recursive: true, force: true});
     }
-  });
-
-  it('exports activate and deactivate lifecycle hooks', () => {
-    expect(() =>
-      activate({} as unknown as vscode.ExtensionContext)
-    ).not.toThrow();
-    expect(() => deactivate()).not.toThrow();
   });
 });

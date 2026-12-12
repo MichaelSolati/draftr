@@ -1,9 +1,27 @@
 import type * as vscode from 'vscode';
 
-/** Activates the draftr VS Code extension. */
-export function activate(context?: vscode.ExtensionContext): void {
-  void context;
+import {registerCodeActions} from './providers/codeActions';
+import {registerCompletions} from './providers/completions';
+import {registerDefinitions} from './providers/definitions';
+import {registerDiagnostics} from './providers/diagnostics';
+import {registerHover} from './providers/hover';
+import {registerSemanticTokens} from './providers/semanticTokens';
+import {registerSymbols} from './providers/symbols';
+import {DraftrPreviewPanel, registerPreviewPanel} from './webview/previewPanel';
+
+/** Activates the draftr VS Code extension and registers all language and preview features. */
+export function activate(context: vscode.ExtensionContext): void {
+  registerSemanticTokens(context);
+  registerDiagnostics(context);
+  registerCompletions(context);
+  registerSymbols(context);
+  registerDefinitions(context);
+  registerHover(context);
+  registerCodeActions(context);
+  registerPreviewPanel(context);
 }
 
-/** Cleans up resources when the draftr VS Code extension deactivates. */
-export function deactivate(): void {}
+/** Disposes any open preview panel when the draftr VS Code extension deactivates. */
+export function deactivate(): void {
+  DraftrPreviewPanel.currentPanel?.dispose();
+}
