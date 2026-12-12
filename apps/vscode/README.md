@@ -8,7 +8,7 @@ The extension includes the following capabilities:
 
 - **Syntax highlighting**: TextMate grammar and light and dark semantic color themes generated from `@draftr/theme`.
 - **Live diagnostics and quick fixes**: Real-time parser diagnostics, architectural lint checks (layer leaks, circular dependencies, missing targets, contract mismatches), and quick-fix actions for UI-to-database leaks.
-- **Autocomplete and hover**: Context-aware completions for entities, members, types, and verbs, plus Markdown hover cards for classes, tables, UI components, events, and state slices.
+- **Autocomplete, shortcuts, and hover**: Context-aware completions for entities, members, types, and verbs, Space-triggered line-start shortcuts (`+ ` → `public `, `- ` → `private `, `# ` → `protected `, `-> ` → `binds `/`call `), and Markdown hover cards for classes, tables, UI components, events, and state slices.
 - **Navigation and outline**: Go-to-definition for entities and dotted member calls, hierarchical document symbols, and semantic token highlighting.
 - **Live architecture diagram preview**: Open a beside-editor interactive diagram with `draftr: Open Architecture Diagram Preview` (`draftr.openPreview`) that updates as you edit and toggles between top-bottom (`TB`) and left-right (`LR`) Dagre layouts.
 

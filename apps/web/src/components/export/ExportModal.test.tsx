@@ -7,7 +7,7 @@ import {ExportModal} from './ExportModal';
 const testProject: ArchitectureProject = {
   id: 'exp-1',
   name: 'Order / Billing App',
-  rawOutlineText: 'class OrderService\n  + pay(): void',
+  rawOutlineText: 'class OrderService\n  public pay(): void',
   classes: [
     {
       id: 'entity-OrderService',

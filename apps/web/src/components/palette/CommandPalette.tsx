@@ -74,7 +74,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       icon: <Box className="h-4 w-4 text-purple-500" />,
       action: () => {
         onInsertSnippet(
-          '\nclass NewService\n  + execute(req: RequestDTO): Result\n  - validate(): boolean\n'
+          '\nclass NewService\n  public execute(req: RequestDTO): Result\n  private validate(): boolean\n'
         );
         onClose();
       },
@@ -86,7 +86,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       icon: <Database className="h-4 w-4 text-emerald-500" />,
       action: () => {
         onInsertSnippet(
-          '\ndb NewTable\n  + id: uuid pk\n  + name: string unique\n  + createdAt: timestamp\n'
+          '\ndb NewTable\n  pk id: uuid\n  unique name: string\n  createdAt: timestamp\n'
         );
         onClose();
       },
@@ -98,7 +98,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       icon: <Globe className="h-4 w-4 text-amber-500" />,
       action: () => {
         onInsertSnippet(
-          '\napi /api/v1/resource\n  + GET /list(): Item[]\n  + POST /create(CreateDTO): Item\n'
+          '\napi /api/v1/resource\n  GET /list(): Item[]\n  POST /create(CreateDTO): Item\n'
         );
         onClose();
       },
@@ -129,7 +129,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       category: 'Insert',
       icon: <Layers className="h-4 w-4 text-cyan-500" />,
       action: () => {
-        onInsertSnippet('\nstate NewState\n  + data: Record<string, any>\n');
+        onInsertSnippet('\nstate NewState\n  data: Record<string, any>\n');
         onClose();
       },
     },

@@ -8,8 +8,15 @@ import {Handle, type NodeProps, Position} from '@xyflow/react';
 import {Box, Check, Edit3, Lock, Shield, Unlock, X} from 'lucide-react';
 import React, {memo, useMemo, useState} from 'react';
 
-import {CodeEditor} from '../../editor/CodeEditor';
-import {ReferencedChips} from '../../editor/ReferencedChips';
+import {ReferencedChips} from '../ReferencedChips';
+
+export interface InlineClassEditorProps {
+  value: string;
+  onChange: (value: string) => void;
+  project?: ArchitectureProject;
+  onSave: () => void;
+  onCancel: () => void;
+}
 
 function renderVisibilityIcon(visibility: Visibility) {
   switch (visibility) {
@@ -23,12 +30,13 @@ function renderVisibilityIcon(visibility: Visibility) {
   }
 }
 
-function visibilitySymbol(visibility: Visibility): string {
-  if (visibility === 'private') return '-';
-  if (visibility === 'protected') return '#';
-  return '+';
+function visibilityKeyword(visibility: Visibility): string {
+  if (visibility === 'private') return 'private';
+  if (visibility === 'protected') return 'protected';
+  return 'public';
 }
 
+/** Reconstructs a draftr class outline snippet when raw source text is unavailable. */
 export function buildFallbackClassSnippet(spec: ClassSpec): string {
   const kindPrefix =
     spec.kind === 'abstract'
@@ -44,7 +52,7 @@ export function buildFallbackClassSnippet(spec: ClassSpec): string {
   const lines = [`${kindPrefix} ${spec.name}${extendsPart}${implementsPart}`];
 
   spec.properties?.forEach(p => {
-    lines.push(`  ${visibilitySymbol(p.visibility)} ${p.name}: ${p.type}`);
+    lines.push(`  ${visibilityKeyword(p.visibility)} ${p.name}: ${p.type}`);
   });
   spec.methods?.forEach(m => {
     const callsStr =
@@ -52,7 +60,7 @@ export function buildFallbackClassSnippet(spec: ClassSpec): string {
         ? ` -> ${m.calls[0].targetClass}.${m.calls[0].targetMethod}`
         : '';
     lines.push(
-      `  ${visibilitySymbol(m.visibility)} ${m.name}(): ${m.returnType}${callsStr}`
+      `  ${visibilityKeyword(m.visibility)} ${m.name}(): ${m.returnType}${callsStr}`
     );
   });
 
@@ -156,8 +164,10 @@ interface ClassNodeData extends ClassSpec {
   project?: ArchitectureProject;
   onSelectEntity?: (entityId: string) => void;
   onUpdateText?: (className: string, newSnippet: string) => void;
+  renderInlineEditor?: (props: InlineClassEditorProps) => React.ReactNode;
 }
 
+/** Custom XYFlow node rendering a class, abstract class, or interface with member handles. */
 export const ClassNode: React.FC<NodeProps> = memo(({data}) => {
   const spec = data as unknown as ClassNodeData;
   const [filterQuery, setFilterQuery] = useState('');
@@ -166,12 +176,15 @@ export const ClassNode: React.FC<NodeProps> = memo(({data}) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState('');
 
+  const canEdit = Boolean(spec.renderInlineEditor && spec.onUpdateText);
+
   const resolvedSnippet = useMemo(
     () => spec.rawSnippet || buildFallbackClassSnippet(spec),
     [spec]
   );
 
   const handleStartEdit = (e: React.MouseEvent) => {
+    if (!canEdit) return;
     e.stopPropagation();
     setEditText(resolvedSnippet);
     setIsEditing(true);
@@ -259,7 +272,7 @@ export const ClassNode: React.FC<NodeProps> = memo(({data}) => {
 
   return (
     <div
-      onDoubleClick={!isEditing ? handleStartEdit : undefined}
+      onDoubleClick={canEdit && !isEditing ? handleStartEdit : undefined}
       className={`relative min-w-[280px] max-w-[380px] rounded-lg border border-border bg-card text-card-foreground shadow-md transition-shadow hover:shadow-lg font-sans text-xs overflow-visible ${
         isEditing ? 'z-50 ring-2 ring-primary/40' : ''
       }`}
@@ -297,35 +310,36 @@ export const ClassNode: React.FC<NodeProps> = memo(({data}) => {
           <span className="truncate">{spec.name}</span>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          {!isEditing ? (
-            <button
-              type="button"
-              onClick={handleStartEdit}
-              title="Edit outline text for this class"
-              className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors nodrag"
-            >
-              <Edit3 className="h-3 w-3" />
-            </button>
-          ) : (
-            <div className="flex items-center gap-1">
+          {canEdit &&
+            (!isEditing ? (
               <button
                 type="button"
-                onClick={handleSaveEdit}
-                title="Save changes (Ctrl+Enter)"
-                className="p-1 rounded bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 transition-colors nodrag"
+                onClick={handleStartEdit}
+                title="Edit outline text for this class"
+                className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors nodrag"
               >
-                <Check className="h-3 w-3" />
+                <Edit3 className="h-3 w-3" />
               </button>
-              <button
-                type="button"
-                onClick={handleCancelEdit}
-                title="Cancel editing (Esc)"
-                className="p-1 rounded bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 transition-colors nodrag"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </div>
-          )}
+            ) : (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handleSaveEdit}
+                  title="Save changes (Ctrl+Enter)"
+                  className="p-1 rounded bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 transition-colors nodrag"
+                >
+                  <Check className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCancelEdit}
+                  title="Cancel editing (Esc)"
+                  className="p-1 rounded bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 transition-colors nodrag"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ))}
           <span
             className={`rounded px-1.5 py-0.5 text-[10px] font-medium uppercase ${
               spec.kind === 'interface'
@@ -372,7 +386,7 @@ export const ClassNode: React.FC<NodeProps> = memo(({data}) => {
         </div>
       )}
 
-      {isEditing ? (
+      {isEditing && spec.renderInlineEditor ? (
         <div
           onKeyDownCapture={e => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -388,19 +402,13 @@ export const ClassNode: React.FC<NodeProps> = memo(({data}) => {
           className="p-2 bg-background font-mono text-[11px] space-y-1.5 nodrag overflow-visible relative"
         >
           <div className="border border-primary/40 rounded overflow-visible relative">
-            <CodeEditor
-              value={editText}
-              onChange={setEditText}
-              project={spec.project}
-              showLineNumbers={false}
-              showReferencedChips={false}
-              showFooter={false}
-              autoFocus={true}
-              minRows={5}
-              onSave={handleSaveEdit}
-              onCancel={handleCancelEdit}
-              placeholder="class Name&#10;  + method(): void"
-            />
+            {spec.renderInlineEditor({
+              value: editText,
+              onChange: setEditText,
+              project: spec.project,
+              onSave: handleSaveEdit,
+              onCancel: handleCancelEdit,
+            })}
           </div>
           <div className="flex items-center justify-between text-[10px] text-muted-foreground px-1">
             <span>Ctrl+Enter to save, Esc to cancel</span>

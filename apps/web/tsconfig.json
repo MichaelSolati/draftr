@@ -14,6 +14,7 @@
     "noFallthroughCasesInSwitch": true,
     "paths": {
       "@/*": ["./src/*"],
+      "@draftr/canvas": ["../../packages/canvas/src/index.ts"],
       "@draftr/core": ["../../packages/core/src/index.ts"],
       "@draftr/language-service": ["../../packages/language-service/src/index.ts"],
       "@draftr/theme": ["../../packages/theme/src/index.ts"]

@@ -6,6 +6,9 @@ import {
 } from '@draftr/core';
 import {extractEntityRawSnippet} from '@draftr/language-service';
 import {type Edge, MarkerType, type Node} from '@xyflow/react';
+import type React from 'react';
+
+import {type InlineClassEditorProps} from './nodes/ClassNode';
 
 export const ALL_DOMAINS: readonly DomainType[] = [
   'logic',
@@ -30,6 +33,8 @@ export interface BuildCanvasNodesOptions {
   selectedEntityId?: string | null;
   onSelectEntity?: (entityId: string | null) => void;
   onUpdateEntityText?: (entityName: string, newSnippet: string) => void;
+  renderInlineEditor?: (props: InlineClassEditorProps) => React.ReactNode;
+  positionOverrides?: Record<string, {x: number; y: number}>;
 }
 
 export interface EdgeVisualStyle {
@@ -293,6 +298,8 @@ export function getEdgeVisualStyle(conn: ConnectionEdge): EdgeVisualStyle {
           : 'references',
       };
     case 'emits':
+    case 'emit':
+    case 'dispatch':
       return {
         strokeColor: '#8b5cf6',
         isAnimated: true,
@@ -301,7 +308,15 @@ export function getEdgeVisualStyle(conn: ConnectionEdge): EdgeVisualStyle {
           ? `emits → ${conn.targetMember}()`
           : 'emits',
       };
+    case 'query':
+    case 'mutate':
+      return {
+        strokeColor: '#06b6d4',
+        isAnimated: false,
+        edgeLabel: conn.type,
+      };
     case 'invokes':
+    case 'call':
       return {
         strokeColor: '#0284c7',
         isAnimated: false,
@@ -330,6 +345,8 @@ export function buildCanvasNodes(
     selectedEntityId,
     onSelectEntity,
     onUpdateEntityText,
+    renderInlineEditor,
+    positionOverrides,
   } = options;
   const list: Node[] = [];
   const seenIds = new Set<string>();
@@ -337,7 +354,11 @@ export function buildCanvasNodes(
   const pushUniqueNode = (node: Node) => {
     if (seenIds.has(node.id)) return;
     seenIds.add(node.id);
-    list.push(node);
+    const overriddenPosition =
+      !node.parentId && positionOverrides?.[node.id]
+        ? positionOverrides[node.id]
+        : node.position;
+    list.push({...node, position: overriddenPosition});
   };
 
   if (isDomainVisible('logic')) {
@@ -359,6 +380,7 @@ export function buildCanvasNodes(
           project,
           onSelectEntity,
           onUpdateText: onUpdateEntityText,
+          renderInlineEditor,
         } as unknown as Record<string, unknown>,
         selected: selectedEntityId === cls.id,
       });
@@ -366,8 +388,14 @@ export function buildCanvasNodes(
   }
 
   if (isDomainVisible('ui')) {
-    list.push(
-      ...buildUICanvasNodes(project.uiComponents, selectedEntityId, seenIds)
+    buildUICanvasNodes(project.uiComponents, selectedEntityId, seenIds).forEach(
+      node => {
+        const overriddenPosition =
+          !node.parentId && positionOverrides?.[node.id]
+            ? positionOverrides[node.id]
+            : node.position;
+        list.push({...node, position: overriddenPosition});
+      }
     );
   }
 

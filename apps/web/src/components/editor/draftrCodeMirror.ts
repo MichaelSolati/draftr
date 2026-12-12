@@ -7,6 +7,12 @@ import {type EditorState} from '@codemirror/state';
 import {EditorView} from '@codemirror/view';
 import {type ArchitectureProject} from '@draftr/core';
 import {
+  computeDraftrIndent,
+  type EnclosingBlockKind,
+  getEnclosingBlockKind,
+  resolveShortcutExpansion,
+} from '@draftr/language-service';
+import {
   draftrEditorTheme,
   draftrHighlightStyle,
   draftrLanguage,
@@ -15,48 +21,13 @@ import {
 } from '@draftr/theme';
 
 export {
+  computeDraftrIndent,
   draftrEditorTheme,
   draftrHighlightStyle,
   draftrLanguage,
   getDraftrEditorTheme,
   getDraftrHighlightStyle,
 };
-
-export function computeDraftrIndent(prevLineText: string): number {
-  const trimmed = prevLineText.trim();
-  const currentIndent = (prevLineText.match(/^(\s*)/)?.[1] || '').length;
-
-  if (!trimmed) {
-    return currentIndent;
-  }
-
-  // After entity declaration: indent + 2
-  if (
-    /^(?:abstract\s+class|class|interface|type|ui|db|api|event|state)\s+/i.test(
-      trimmed
-    ) ||
-    trimmed.endsWith(':') ||
-    trimmed.endsWith('{')
-  ) {
-    return currentIndent + 2;
-  }
-
-  // After method declaration: indent + 2 (Level 3 for calls)
-  if (
-    /^(?:[+#\\-]|(?:public|private|protected|readonly|get|set|override)\b)?\s*[A-Za-z0-9_$]+\s*\(.*?\)/i.test(
-      trimmed
-    )
-  ) {
-    return currentIndent + 2;
-  }
-
-  // After a call statement: keep the same indent level (Level 3)
-  if (/^(?:calls|invokes|->)\s+/i.test(trimmed)) {
-    return currentIndent;
-  }
-
-  return currentIndent;
-}
 
 /**
  * Custom indentation logic for 3-tier hierarchy:
@@ -69,39 +40,20 @@ export const draftrIndentService = indentService.of((context, pos) => {
   return computeDraftrIndent(prevLine.text);
 });
 
-/**
- * Detect enclosing entity block for context-sensitive shortcuts.
- * Returns 'ui' if the cursor is within a UI component declaration,
- * 'class' if within a class/interface, or 'root'.
- */
+/** Detects the enclosing entity block kind above 1-indexed `currentLineNumber`. */
 export function getDraftrContext(
   doc: {line: (n: number) => {text: string}},
   currentLineNumber: number
-): 'ui' | 'class' | 'root' {
-  for (let l = currentLineNumber - 1; l >= 1; l--) {
-    const rawLine = doc.line(l).text;
-    const trimmed = rawLine.trim();
-    if (!trimmed || trimmed.startsWith('//')) continue;
-    // Check top-level block declaration (starts with 0 leading spaces/tabs)
-    if (!rawLine.startsWith(' ') && !rawLine.startsWith('\t')) {
-      if (/^ui\b/i.test(trimmed)) {
-        return 'ui';
-      }
-      if (/^(?:abstract\s+class|class|interface)\b/i.test(trimmed)) {
-        return 'class';
-      }
-      return 'root';
-    }
+): EnclosingBlockKind {
+  const lines: string[] = [];
+  for (let l = 1; l < currentLineNumber; l++) {
+    lines.push(doc.line(l).text);
   }
-  return 'root';
+  return getEnclosingBlockKind(lines, lines.length);
 }
 
 /**
- * Shortcut handler: When typing a space (' ') at the end of a line-start symbol:
- * - '+' + space -> 'public '
- * - '-' + space -> 'private '
- * - '#' + space -> 'protected '
- * - '->' + space -> 'binds ' (under UI) or 'calls ' (under classes/methods)
+ * Expands line-start typing shortcuts (`+ `, `- `, `# `, `-> `) via `@draftr/language-service`.
  */
 export function handleDraftrShortcut(
   view: {
@@ -121,38 +73,20 @@ export function handleDraftrShortcut(
 
   const line = view.state.doc.lineAt(from);
   const prefix = view.state.doc.sliceString(line.from, from);
-  const match = prefix.match(/^(\s*)([+\-#]|->)$/);
+  const context = getDraftrContext(view.state.doc, line.number);
+  const expansion = resolveShortcutExpansion(prefix, context);
 
-  if (!match) {
+  if (!expansion) {
     return false;
   }
 
-  const indent = match[1];
-  const symbol = match[2];
-  const symbolStart = line.from + indent.length;
-  const symbolEnd = from;
-
-  let expansion = '';
-  if (symbol === '+') {
-    expansion = 'public ';
-  } else if (symbol === '-') {
-    expansion = 'private ';
-  } else if (symbol === '#') {
-    expansion = 'protected ';
-  } else if (symbol === '->') {
-    const ctx = getDraftrContext(view.state.doc, line.number);
-    expansion = ctx === 'ui' ? 'call ' : 'call ';
-  }
-
-  if (expansion) {
-    view.dispatch({
-      changes: {from: symbolStart, to: symbolEnd, insert: expansion},
-      selection: {anchor: symbolStart + expansion.length},
-    });
-    return true;
-  }
-
-  return false;
+  const symbolStart = line.from + expansion.startColumn;
+  const symbolEnd = line.from + expansion.endColumn;
+  view.dispatch({
+    changes: {from: symbolStart, to: symbolEnd, insert: expansion.replacement},
+    selection: {anchor: symbolStart + expansion.replacement.length},
+  });
+  return true;
 }
 
 /**

@@ -22,7 +22,7 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "npm run build --workspaces",
+    "build": "npm run build --workspace=@draftr/core && npm run build --workspace=@draftr/language-service && npm run build --workspace=@draftr/theme && npm run build --workspace=@draftr/canvas && npm run build --workspace=draftr-vscode && npm run build --workspace=@draftr/web",
     "bump": "bumpp --no-commit --no-tag --no-push -y",
     "changelog": "conventional-changelog -p conventionalcommits -i CHANGELOG.md -s",
     "commitlint": "commitlint --edit",

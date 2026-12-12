@@ -311,7 +311,7 @@ describe('draftr agent handoff bridge', () => {
       const payload = {
         projectId: 'proj-live',
         projectName: 'Bridge Test',
-        rawOutlineText: 'class OrderService\n  + process(): void\n',
+        rawOutlineText: 'class OrderService\n  public process(): void\n',
       };
 
       const res = await fetch(

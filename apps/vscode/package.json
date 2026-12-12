@@ -38,10 +38,9 @@
     "watch": "tsc -watch -p ./"
   },
   "dependencies": {
-    "@dagrejs/dagre": "^3.1.1",
+    "@draftr/canvas": "*",
     "@draftr/core": "*",
     "@draftr/language-service": "*",
-    "@xyflow/react": "^12.12.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -126,7 +125,12 @@
         "uiTheme": "vs",
         "path": "./dist/themes/draftr-light-color-theme.json"
       }
-    ]
+    ],
+    "configurationDefaults": {
+      "[draftr]": {
+        "editor.formatOnType": true
+      }
+    }
   },
   "displayName": "draftr",
   "publisher": "draftr"

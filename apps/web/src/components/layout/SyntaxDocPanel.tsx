@@ -125,7 +125,8 @@ export const SyntaxDocPanel: React.FC<SyntaxDocPanelProps> = ({
           , <code>state</code>)
           <br />
           <strong>Level 2 (2 sp):</strong> Methods &amp; Properties (
-          <code>public</code>, <code>+</code>, <code>-</code>)
+          <code>public</code>, <code>private</code>, <code>protected</code>;
+          shortcuts <code>+ </code>, <code>- </code>, <code># </code>)
           <br />
           <strong>Level 3 (4 sp):</strong> Invocations &amp; Calls (
           <code>calls</code>, <code>binds</code>, <code>-&gt;</code>)

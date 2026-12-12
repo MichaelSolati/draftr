@@ -179,7 +179,7 @@ export const QuickTextEditor: React.FC<QuickTextEditorProps> = ({
           showReferencedChips={false}
           showFooter={false}
           className="border-0 rounded-none bg-transparent"
-          placeholder="class AuthService&#10;  + login(creds: Credentials): Session&#10;&#10;ui App&#10;  ui Header&#10;    binds AuthService"
+          placeholder="class AuthService&#10;  public login(creds: Credentials): Session&#10;&#10;ui App&#10;  ui Header&#10;    binds AuthService"
         />
       </div>
 

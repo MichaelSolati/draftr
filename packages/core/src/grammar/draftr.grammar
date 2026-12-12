@@ -146,7 +146,6 @@ Param {
 Modifier { kw<"static"> | kw<"async"> | kw<"get"> | kw<"set"> | kw<"abstract"> }
 
 Visibility {
-  "+" | "-" | "#" |
   kw<"public"> | kw<"private"> | kw<"protected"> | kw<"readonly"> | kw<"override">
 }
 
@@ -194,6 +193,6 @@ kw<term> { @specialize[@name={term}]<Identifier, term> }
   space { $[ \t]+ }
   String { '"' !["]* '"' | "'" ![']* "'" }
   "|"
-  "(" ")" "[" "]" ":" "," "." "?" "+" "-" "#" "->"
-  @precedence { Comment, RoutePath, Identifier, "-" }
+  "(" ")" "[" "]" ":" "," "." "?" "->"
+  @precedence { Comment, RoutePath, Identifier }
 }

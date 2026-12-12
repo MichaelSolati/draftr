@@ -73,7 +73,7 @@ describe('autocomplete', () => {
 
   describe('getActiveTokenInfo', () => {
     it('detects invocation context when cursor is inside or after an action verb', () => {
-      const text = 'class A\n  + run(): void\n    calls Order';
+      const text = 'class A\n  public run(): void\n    calls Order';
       const info = getActiveTokenInfo(text, text.length);
       expect(info.prefix).toBe('Order');
       expect(info.isAfterArrowOrCall).toBe(true);
@@ -81,7 +81,7 @@ describe('autocomplete', () => {
     });
 
     it('detects invocation context via previous sibling when verb is followed by incomplete token', () => {
-      const text = 'class A\n  + run(): void\n    calls !';
+      const text = 'class A\n  public run(): void\n    calls !';
       const info = getActiveTokenInfo(text, text.length);
       expect(info.isAfterArrowOrCall).toBe(true);
     });
@@ -93,14 +93,14 @@ describe('autocomplete', () => {
     });
 
     it('detects type context after colon on property or method return type', () => {
-      const text = 'class A\n  + id: str';
+      const text = 'class A\n  public id: str';
       const info = getActiveTokenInfo(text, text.length);
       expect(info.prefix).toBe('str');
       expect(info.isAfterColon).toBe(true);
     });
 
     it('detects type context immediately after colon with trailing space', () => {
-      const text = 'class A\n  + id:';
+      const text = 'class A\n  public id:';
       const info = getActiveTokenInfo(text, text.length);
       expect(info.isAfterColon).toBe(true);
     });
@@ -114,28 +114,28 @@ describe('autocomplete', () => {
 
   describe('getAutocompleteSuggestions & suggestCompletions', () => {
     it('suggests class methods and properties after dot notation', () => {
-      const text = 'class A\n  + run(): void\n    calls OrderService.';
+      const text = 'class A\n  public run(): void\n    calls OrderService.';
       const items = suggestCompletions(text, text.length, mockProject);
       expect(items.map(i => i.label)).toContain('checkout()');
       expect(items.map(i => i.label)).toContain('orderCount');
     });
 
     it('filters class members after dot notation with prefix', () => {
-      const text = 'class A\n  + run(): void\n    calls OrderService.ch';
+      const text = 'class A\n  public run(): void\n    calls OrderService.ch';
       const items = suggestCompletions(text, text.length, mockProject);
       expect(items).toHaveLength(1);
       expect(items[0].insertText).toBe('OrderService.checkout()');
     });
 
     it('suggests table columns after dot notation on a table', () => {
-      const text = 'class A\n  + run(): void\n    query OrdersTable.i';
+      const text = 'class A\n  public run(): void\n    query OrdersTable.i';
       const items = suggestCompletions(text, text.length, mockProject);
       expect(items).toHaveLength(1);
       expect(items[0].insertText).toBe('OrdersTable.id');
     });
 
     it('suggests classes, methods, and tables in invocation context', () => {
-      const text = 'class A\n  + run(): void\n    calls Order';
+      const text = 'class A\n  public run(): void\n    calls Order';
       const items = suggestCompletions(text, text.length, mockProject);
       expect(items.some(i => i.label === 'OrderService')).toBe(true);
       expect(items.some(i => i.label === 'OrderService.checkout')).toBe(true);
@@ -143,13 +143,13 @@ describe('autocomplete', () => {
     });
 
     it('suggests primitive types, classes, and tables after colon', () => {
-      const text = 'class A\n  + field:';
+      const text = 'class A\n  public field:';
       const items = suggestCompletions(text, text.length, mockProject);
       expect(items.some(i => i.label === 'string')).toBe(true);
     });
 
     it('filters entity types after colon by query', () => {
-      const text = 'class A\n  + field: Order';
+      const text = 'class A\n  public field: Order';
       const items = suggestCompletions(text, text.length, mockProject);
       expect(items.some(i => i.label === 'OrderService')).toBe(true);
       expect(items.some(i => i.label === 'OrdersTable')).toBe(true);

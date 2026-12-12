@@ -1,3 +1,4 @@
+import {computeAutoLayout, type LayoutDirection} from '@draftr/canvas';
 import {
   type ArchitectureLintIssue,
   type ArchitectureProject,
@@ -8,10 +9,6 @@ import {
 import {type Edge, type Node} from '@xyflow/react';
 import {create} from 'zustand';
 
-import {
-  computeAutoLayout,
-  type LayoutDirection,
-} from '../../components/canvas/layout';
 import {
   getActiveProjectId,
   getProject,

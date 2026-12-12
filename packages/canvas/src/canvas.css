@@ -1,0 +1,81 @@
+/* Compact auto-fading MiniMap */
+.draftr-canvas-root .draftr-minimap {
+  width: 132px !important;
+  height: 84px !important;
+  margin-bottom: 34px !important;
+  background: hsl(var(--card) / 0.85) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 260ms ease !important;
+}
+
+.draftr-canvas-root .draftr-minimap.draftr-minimap--active {
+  opacity: 0.72;
+}
+
+.draftr-canvas-root .draftr-minimap:hover,
+.draftr-canvas-root .draftr-minimap:focus-within {
+  opacity: 0.92;
+}
+
+/* Theme-matched Controls */
+.draftr-canvas-root .draftr-controls {
+  background: hsl(var(--card) / 0.9) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14) !important;
+}
+
+.draftr-canvas-root .draftr-controls .react-flow__controls-button {
+  background: transparent !important;
+  color: hsl(var(--foreground)) !important;
+  fill: hsl(var(--foreground)) !important;
+  border-bottom: 1px solid hsl(var(--border)) !important;
+}
+
+.draftr-canvas-root .draftr-controls .react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.draftr-canvas-root .draftr-controls .react-flow__controls-button:hover {
+  background: hsl(var(--accent)) !important;
+}
+
+.draftr-canvas-root .draftr-controls .react-flow__controls-button svg {
+  fill: currentColor !important;
+}
+
+/* Subtle theme-matched React Flow Attribution */
+.draftr-canvas-root .react-flow__attribution {
+  background: hsl(var(--card) / 0.75) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 6px !important;
+  padding: 2px 7px !important;
+  margin: 8px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+.draftr-canvas-root .react-flow__attribution a {
+  color: hsl(var(--muted-foreground)) !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  letter-spacing: 0.01em !important;
+  transition: color 0.15s ease !important;
+}
+
+.draftr-canvas-root .react-flow__attribution:hover {
+  background: hsl(var(--card)) !important;
+  border-color: hsl(var(--primary) / 0.4) !important;
+}
+
+.draftr-canvas-root .react-flow__attribution:hover a,
+.draftr-canvas-root .react-flow__attribution a:hover {
+  color: hsl(var(--foreground)) !important;
+}

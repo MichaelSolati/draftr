@@ -26,7 +26,7 @@ import {
 } from '@draftr/theme';
 
 const state = EditorState.create({
-  doc: 'class UserService\n  + login(): boolean',
+  doc: 'class UserService\n  public login(): boolean',
   extensions: [
     draftr(),
     getDraftrEditorTheme('dark'),

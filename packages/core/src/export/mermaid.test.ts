@@ -13,15 +13,15 @@ describe('Mermaid Exporter', () => {
     it('exports classes, properties, methods, and member invocation connections', () => {
       const text = `
 class UserService
-  - secretKey: string
-  # internalToken: string
-  + name: string
-  - hash(): string
-  # validate(token: string): boolean
-  + login(username: string, pass: string): boolean -> AuthService.verify
+  private secretKey: string
+  protected internalToken: string
+  public name: string
+  private hash(): string
+  protected validate(token: string): boolean
+  public login(username: string, pass: string): boolean -> AuthService.verify
 
 class AuthService
-  + verify(user: string): boolean
+  public verify(user: string): boolean
 `;
       const parsed = parseOutline(text);
       const project: ArchitectureProject = {
@@ -56,13 +56,13 @@ class AuthService
     it('exports interfaces, abstract classes, extends, implements, and various relation types', () => {
       const text = `
 abstract class Animal
-  + breathe(): void
+  public breathe(): void
 
 interface Pet
-  + play(): void
+  public play(): void
 
 class Dog extends Animal implements Pet
-  + bark(): void
+  public bark(): void
 
 ui DogView
   binds Dog
@@ -224,7 +224,7 @@ db Teams
     it('exports flowchart subgraphs for UI, API, Services, DB, and Events with connections', () => {
       const text = `
 class Service
-  + run(): void
+  public run(): void
 
 ui App
   ui Child

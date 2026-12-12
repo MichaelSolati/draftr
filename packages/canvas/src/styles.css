@@ -1,0 +1,21 @@
+@import './tokens.css';
+
+:where(.draftr-canvas-root) {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--background));
+}
+
+:where(.draftr-canvas-root *, .draftr-canvas-root *::before, .draftr-canvas-root *::after) {
+  box-sizing: border-box;
+  border-style: solid;
+  border-width: 0;
+  border-color: hsl(var(--border));
+}
+
+:where(.draftr-canvas-root button) {
+  background-color: transparent;
+  cursor: pointer;
+}
+
+@tailwind components;
+@tailwind utilities;

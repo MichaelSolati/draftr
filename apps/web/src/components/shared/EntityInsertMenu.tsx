@@ -13,21 +13,22 @@ const ENTITY_TEMPLATES: readonly EntityTemplate[] = [
     label: 'Class / Service',
     description: 'Logic & methods',
     icon: <Box className="h-3.5 w-3.5 text-purple-500" />,
-    buildSnippet: suffix => `\nclass Service_${suffix}\n  + execute(): void\n`,
+    buildSnippet: suffix =>
+      `\nclass Service_${suffix}\n  public execute(): void\n`,
   },
   {
     label: 'Database Table',
     description: 'Columns, PK, FK',
     icon: <Database className="h-3.5 w-3.5 text-emerald-500" />,
     buildSnippet: suffix =>
-      `\ndb Table_${suffix}\n  + id: uuid pk\n  + name: string\n`,
+      `\ndb Table_${suffix}\n  pk id: uuid\n  name: string\n`,
   },
   {
     label: 'REST API Route',
     description: 'Endpoints & handlers',
     icon: <Globe className="h-3.5 w-3.5 text-amber-500" />,
     buildSnippet: suffix =>
-      `\napi /api/v1/resource_${suffix}\n  + GET /list(): Item[]\n`,
+      `\napi /api/v1/resource_${suffix}\n  GET /list(): Item[]\n`,
   },
   {
     label: 'UI Component',
@@ -46,7 +47,7 @@ const ENTITY_TEMPLATES: readonly EntityTemplate[] = [
     description: 'Client state store',
     icon: <Layers className="h-3.5 w-3.5 text-cyan-500" />,
     buildSnippet: suffix =>
-      `\nstate State_${suffix}\n  + data: Record<string, any>\n`,
+      `\nstate State_${suffix}\n  data: Record<string, any>\n`,
   },
 ];
 

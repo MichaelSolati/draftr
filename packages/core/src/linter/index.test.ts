@@ -7,7 +7,7 @@ describe('Architecture Linter Integration', () => {
   it('detects unresolved method targets', () => {
     const text = `
 class ServiceA
-  + run(): void -> NonExistentService.action
+  public run(): void -> NonExistentService.action
 `;
     const parsed = parseOutline(text);
     const project = {
@@ -27,10 +27,10 @@ class ServiceA
   it('detects circular dependencies', () => {
     const text = `
 class ServiceA
-  + callB(): void -> ServiceB.action
+  public callB(): void -> ServiceB.action
 
 class ServiceB
-  + callA(): void -> ServiceA.action
+  public callA(): void -> ServiceA.action
 `;
     const parsed = parseOutline(text);
     const project = {
@@ -52,10 +52,10 @@ class ServiceB
   it('detects unreferenced foreign key table and UI db boundary leaks', () => {
     const text = `
 class ServiceA
-  + doWork(): void
+  public doWork(): void
 
 class ServiceB
-  + doOther(): void -> ServiceA.doWork
+  public doOther(): void -> ServiceA.doWork
 
 db Orders
   pk id: uuid
@@ -88,11 +88,11 @@ ui OrderView
   it('allows root orchestrators and entrypoint services without noisy unreferenced warnings', () => {
     const text = `
 class MainService
-  + start(): Pi.help
-  + hi(): string
+  public start(): Pi.help
+  public hi(): string
 
 class Pi
-  + help: string
+  public help: string
 `;
     const parsed = parseOutline(text);
     const project = {
@@ -112,10 +112,10 @@ class Pi
   it('detects unresolved superclass and interface targets', () => {
     const text = `
 class Dog extends MissingAnimal implements MissingPet, IWalker
-  + bark(): void
+  public bark(): void
 
 interface IWalker
-  + walk(): void
+  public walk(): void
 `;
     const parsed = parseOutline(text);
     const project = {
@@ -155,13 +155,13 @@ interface IWalker
   it('detects circular inheritance chains', () => {
     const text = `
 class NodeA extends NodeB
-  + val: string
+  public val: string
 
 class NodeB extends NodeC
-  + val: string
+  public val: string
 
 class NodeC extends NodeA
-  + val: string
+  public val: string
 `;
     const parsed = parseOutline(text);
     const project = {
@@ -183,11 +183,11 @@ class NodeC extends NodeA
   it('detects interface contract violations and verifies compliance when satisfied', () => {
     const incompleteText = `
 interface Repository
-  + findById(id: string): object
-  + save(item: object): void
+  public findById(id: string): object
+  public save(item: object): void
 
 class SqlRepository implements Repository
-  + findById(id: string): object
+  public findById(id: string): object
 `;
     const parsedIncomplete = parseOutline(incompleteText);
     const incompleteProject = {
@@ -209,12 +209,12 @@ class SqlRepository implements Repository
 
     const completeText = `
 interface Repository
-  + findById(id: string): object
-  + save(item: object): void
+  public findById(id: string): object
+  public save(item: object): void
 
 class SqlRepository implements Repository
-  + findById(id: string): object
-  + save(item: object): void
+  public findById(id: string): object
+  public save(item: object): void
 `;
     const parsedComplete = parseOutline(completeText);
     const completeProject = {

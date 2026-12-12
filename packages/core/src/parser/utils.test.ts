@@ -152,14 +152,12 @@ describe('createLineLookup', () => {
 });
 
 describe('parseVisibility', () => {
-  it('parses private, protected, and public visibility tokens', () => {
-    expect(parseVisibility('-')).toBe('private');
+  it('parses keyword visibility tokens and defaults omitted visibility to public', () => {
     expect(parseVisibility('private')).toBe('private');
-    expect(parseVisibility('#')).toBe('protected');
     expect(parseVisibility('protected')).toBe('protected');
-    expect(parseVisibility('+')).toBe('public');
     expect(parseVisibility('public')).toBe('public');
     expect(parseVisibility('readonly')).toBe('public');
+    expect(parseVisibility('override')).toBe('public');
     expect(parseVisibility(undefined)).toBe('public');
   });
 });

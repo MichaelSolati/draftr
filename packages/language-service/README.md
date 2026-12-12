@@ -21,7 +21,7 @@ import {parseOutline} from '@draftr/core';
 import {suggestCompletions} from '@draftr/language-service';
 
 const outline = `class OrderService
-  + checkout(): boolean
+  public checkout(): boolean
 
 ui CheckoutForm
   calls `;
@@ -50,7 +50,7 @@ import {
 } from '@draftr/language-service';
 
 const outline = `class OrderService extends BaseService implements Auditable
-  + createOrder(user: UserRecord): OrderRecord
+  public createOrder(user: UserRecord): OrderRecord
     calls PaymentGateway.charge
     emit OrderCreated
 `;
@@ -69,7 +69,7 @@ Use `getSemanticTokens` and `SEMANTIC_TOKEN_TYPES` to classify syntax nodes into
 ```ts
 import {getSemanticTokens, SEMANTIC_TOKEN_TYPES} from '@draftr/language-service';
 
-const tokens = getSemanticTokens('class UserService\n  + login(): boolean');
+const tokens = getSemanticTokens('class UserService\n  public login(): boolean');
 for (const token of tokens) {
   console.log(
     `Line ${token.line}:${token.startChar} (${token.length}) -> ${SEMANTIC_TOKEN_TYPES[token.tokenType]}`

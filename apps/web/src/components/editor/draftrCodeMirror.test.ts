@@ -42,7 +42,7 @@ describe('draftrCodeMirror extensions', () => {
 
     it('uses 0 spaces at root level on empty line or plain property', () => {
       expect(computeDraftrIndent('')).toBe(0);
-      expect(computeDraftrIndent('  + id: string')).toBe(2);
+      expect(computeDraftrIndent('  public id: string')).toBe(2);
       expect(draftrIndentService).toBeDefined();
     });
   });
@@ -50,7 +50,7 @@ describe('draftrCodeMirror extensions', () => {
   describe('context detection', () => {
     it('detects ui, class, and root contexts', () => {
       const state = EditorState.create({
-        doc: '// comment\n\nclass UserService\n  + login(): void\nui Dashboard\n  ->\ndb Users\n  + id: uuid',
+        doc: '// comment\n\nclass UserService\n  public login(): void\nui Dashboard\n  ->\ndb Users\n  pk id: uuid',
       });
       expect(getDraftrContext(state.doc, 4)).toBe('class');
       expect(getDraftrContext(state.doc, 6)).toBe('ui');
@@ -197,7 +197,7 @@ describe('draftrCodeMirror extensions', () => {
       });
     });
 
-    it('expands -> to call when typed under a ui component', () => {
+    it('expands -> to binds when typed under a ui component', () => {
       const state = EditorState.create({
         doc: 'ui CheckoutCard\n  ->',
       });
@@ -206,8 +206,8 @@ describe('draftrCodeMirror extensions', () => {
       const handled = handleDraftrShortcut({state, dispatch}, pos, pos, ' ');
       expect(handled).toBe(true);
       expect(dispatch).toHaveBeenCalledWith({
-        changes: {from: pos - 2, to: pos, insert: 'call '},
-        selection: {anchor: pos - 2 + 5},
+        changes: {from: pos - 2, to: pos, insert: 'binds '},
+        selection: {anchor: pos - 2 + 6},
       });
     });
 

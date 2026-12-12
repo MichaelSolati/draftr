@@ -21,6 +21,10 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      '@draftr/canvas': path.resolve(
+        import.meta.dirname,
+        'packages/canvas/src'
+      ),
       '@draftr/core': path.resolve(
         import.meta.dirname,
         'packages/core/src'

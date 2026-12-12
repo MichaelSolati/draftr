@@ -47,15 +47,13 @@ export function createLineLookup(text: string): (pos: number) => number {
 export function parseVisibility(token?: string): Visibility {
   if (!token) return 'public';
   switch (token.toLowerCase()) {
-    case '-':
     case 'private':
       return 'private';
-    case '#':
     case 'protected':
       return 'protected';
-    case '+':
     case 'public':
     case 'readonly':
+    case 'override':
     default:
       return 'public';
   }

@@ -20,7 +20,7 @@ describe('semantic-tokens', () => {
   it('classifies declarations, methods, properties, types, invocations, strings, and numbers', () => {
     const code = `class OrderService extends BaseService
   public count: number = "default"
-  + checkout(amount: OrderTotal): boolean
+  public checkout(amount: OrderTotal): boolean
     calls PaymentGateway.charge
 
 function helperFn(): void

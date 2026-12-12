@@ -1,22 +1,24 @@
+import {ArchitectureCanvas, type InlineClassEditorProps} from '@draftr/canvas';
 import {type ArchitectureProject} from '@draftr/core';
 import {PanelLeftOpen} from 'lucide-react';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 
 import {AgentHandoffModal} from './components/agent/AgentHandoffModal';
-import {ArchitectureCanvas} from './components/canvas/ArchitectureCanvas';
+import {CodeEditor} from './components/editor/CodeEditor';
 import {QuickTextEditor} from './components/editor/QuickTextEditor';
 import {ExportModal} from './components/export/ExportModal';
 import {SyntaxDocPanel} from './components/layout/SyntaxDocPanel';
 import {TopNav} from './components/layout/TopNav';
 import {CommandPalette} from './components/palette/CommandPalette';
+import {EntityInsertMenu} from './components/shared/EntityInsertMenu';
 import {ErrorBoundary} from './components/shared/ErrorBoundary';
-import {ThemeProvider} from './components/theme/ThemeProvider';
+import {ThemeProvider, useTheme} from './components/theme/ThemeProvider';
 import {ProjectModal} from './components/workspace/ProjectModal';
 import {saveProject} from './lib/storage/db';
 import {useProjectStore} from './lib/store/useProjectStore';
 
 const STARTER_OUTLINE =
-  'class MainService\n  + start(): void\n\nui App\n  binds MainService\n';
+  'class MainService\n  public start(): void\n\nui App\n  binds MainService\n';
 
 /**
  * Main workspace shell connecting the Zustand project store to the outline
@@ -51,6 +53,33 @@ export const AppContent: React.FC = () => {
   } = useProjectStore();
 
   const [fitViewTrigger, setFitViewTrigger] = useState(0);
+  const {resolvedTheme} = useTheme();
+
+  const renderInlineEditor = useCallback(
+    (editorProps: InlineClassEditorProps) => (
+      <CodeEditor
+        value={editorProps.value}
+        onChange={editorProps.onChange}
+        project={editorProps.project}
+        showLineNumbers={false}
+        showReferencedChips={false}
+        showFooter={false}
+        autoFocus={true}
+        minRows={5}
+        onSave={editorProps.onSave}
+        onCancel={editorProps.onCancel}
+        placeholder="class Name&#10;  public method(): void"
+      />
+    ),
+    []
+  );
+
+  const renderContextMenu = useCallback(
+    (onInsert: (snippet: string) => void) => (
+      <EntityInsertMenu onInsert={onInsert} />
+    ),
+    []
+  );
 
   useEffect(() => {
     void loadProject();
@@ -181,12 +210,15 @@ export const AppContent: React.FC = () => {
         <div className="flex-1 h-full overflow-hidden">
           <ArchitectureCanvas
             project={project}
+            theme={resolvedTheme}
             onConnectWire={connectWire}
             onNodeDragStop={setNodePosition}
             onAutoLayout={setNodePositions}
             onSelectEntity={setSelectedEntityId}
             onUpdateEntityText={updateEntityText}
             onInsertSnippet={insertSnippet}
+            renderInlineEditor={renderInlineEditor}
+            renderContextMenu={renderContextMenu}
             selectedEntityId={selectedEntityId}
             fitViewTrigger={fitViewTrigger}
           />

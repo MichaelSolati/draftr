@@ -3,6 +3,7 @@ import {indentWithTab} from '@codemirror/commands';
 import {indentUnit, syntaxHighlighting} from '@codemirror/language';
 import {EditorState} from '@codemirror/state';
 import {keymap, lineNumbers} from '@codemirror/view';
+import {ReferencedChips} from '@draftr/canvas';
 import {type ArchitectureProject, type ParserDiagnostic} from '@draftr/core';
 import {extractReferencedItems} from '@draftr/language-service';
 import CodeMirror from '@uiw/react-codemirror';
@@ -17,7 +18,6 @@ import {
   getDraftrEditorTheme,
   getDraftrHighlightStyle,
 } from './draftrCodeMirror';
-import {ReferencedChips} from './ReferencedChips';
 
 export interface CodeEditorProps {
   value: string;

@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 
-interface ReferencedChipsProps {
+export interface ReferencedChipsProps {
   items: ReferencedItem[];
   onSelectEntity?: (entityId: string) => void;
   className?: string;

@@ -20,7 +20,7 @@ describe('useProjectStore', () => {
 
   it('updates text and recomputes parsed classes and connections', () => {
     const store = useProjectStore.getState();
-    const newText = 'class CustomService\n  + execute(): void\n';
+    const newText = 'class CustomService\n  public execute(): void\n';
     store.setText(newText);
 
     const updated = useProjectStore.getState();
@@ -42,11 +42,11 @@ describe('useProjectStore', () => {
   it('updates entity text cleanly', () => {
     const store = useProjectStore.getState();
     store.setText(
-      'class TargetService\n  + oldMethod(): void\n\nui OtherView\n'
+      'class TargetService\n  public oldMethod(): void\n\nui OtherView\n'
     );
     store.updateEntityText(
       'TargetService',
-      'class TargetService\n  + newMethod(): void\n'
+      'class TargetService\n  public newMethod(): void\n'
     );
 
     const updated = useProjectStore.getState();
@@ -57,7 +57,7 @@ describe('useProjectStore', () => {
   it('connects member-level wire calls', () => {
     const store = useProjectStore.getState();
     store.setText(
-      'class ServiceA\n  + doWork(): void\n\nclass ServiceB\n  + execute(): void\n'
+      'class ServiceA\n  public doWork(): void\n\nclass ServiceB\n  public execute(): void\n'
     );
     store.connectWire('ServiceA', 'doWork', 'ServiceB', 'execute');
 
@@ -85,7 +85,7 @@ describe('useProjectStore', () => {
 
   it('updates node positions and preserves them', () => {
     const store = useProjectStore.getState();
-    store.setText('class CustomService\n  + execute(): void\n');
+    store.setText('class CustomService\n  public execute(): void\n');
     store.setNodePosition('entity-CustomService', {x: 150, y: 350});
 
     const updated = useProjectStore.getState();

@@ -1,3 +1,4 @@
+import '@draftr/canvas/styles.css';
 import './styles.css';
 
 import React from 'react';

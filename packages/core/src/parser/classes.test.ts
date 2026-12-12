@@ -12,9 +12,9 @@ class UserService extends BaseService implements IService
   get status: string
   set status: string
 
-  +findUser(id: string, active?: boolean): User
-  -validate(id: string): boolean
-  #notify(): void
+  public findUser(id: string, active?: boolean): User
+  private validate(id: string): boolean
+  protected notify(): void
   async sync(): Promise<void>
 `;
     const result = parseOutline(code);
@@ -82,5 +82,12 @@ type TokenPayload
     expect(result.classes[0].kind).toBe('abstract');
     expect(result.classes[1].kind).toBe('interface');
     expect(result.classes[2].kind).toBe('type');
+  });
+
+  it('reports syntax diagnostics for raw +, -, and # visibility symbols', () => {
+    const result = parseOutline(
+      'class Legacy\n  + open(): void\n  - secret: string\n  # guard(): void\n'
+    );
+    expect(result.diagnostics.length).toBeGreaterThanOrEqual(3);
   });
 });

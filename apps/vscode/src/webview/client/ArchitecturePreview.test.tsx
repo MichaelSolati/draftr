@@ -1,176 +1,56 @@
 // @vitest-environment happy-dom
 
-import {parseOutline} from '@draftr/core';
-import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {act, cleanup, render, screen} from '@testing-library/react';
 import React from 'react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
-vi.mock('@xyflow/react', () => {
-  const useStateList = <T,>(initial: T[]) => {
-    const [items, setItems] = React.useState<T[]>(initial);
-    const onChange = vi.fn();
-    return [items, setItems, onChange] as const;
-  };
-
-  return {
-    ReactFlow: ({
-      nodes,
-      edges,
-      children,
-    }: {
-      nodes: Array<{id: string; data: {label: React.ReactNode}}>;
-      edges: Array<{
-        id: string;
-        source: string;
-        target: string;
-        label?: string;
-        style?: {strokeDasharray?: string};
-      }>;
-      children?: React.ReactNode;
-    }) => (
-      <div data-testid="react-flow">
-        {nodes.map(node => (
-          <div key={node.id} data-testid={`rf-node-${node.id}`}>
-            {node.data.label}
-          </div>
-        ))}
-        {edges.map(edge => (
-          <div
-            key={edge.id}
-            data-testid={`rf-edge-${edge.id}`}
-            data-source={edge.source}
-            data-target={edge.target}
-            data-label={edge.label ?? ''}
-            data-dashed={edge.style?.strokeDasharray ? 'true' : 'false'}
-          />
-        ))}
-        {children}
-      </div>
-    ),
-    Background: () => <div data-testid="rf-background" />,
-    Controls: () => <div data-testid="rf-controls" />,
-    MiniMap: () => <div data-testid="rf-minimap" />,
-    useNodesState: useStateList,
-    useEdgesState: useStateList,
-  };
-});
+vi.mock('@draftr/canvas', () => ({
+  ArchitectureCanvas: ({
+    project,
+    theme,
+    autoLayoutOnEmptyPositions,
+  }: {
+    project: {
+      classes: Array<{name: string; methods?: Array<{name: string}>}>;
+      states?: Array<{name: string}>;
+    };
+    theme?: string;
+    autoLayoutOnEmptyPositions?: boolean;
+  }) => (
+    <div
+      data-testid="shared-canvas"
+      data-theme={theme}
+      data-auto-layout={String(Boolean(autoLayoutOnEmptyPositions))}
+    >
+      {project.classes.map(cls => (
+        <div key={cls.name}>
+          <span>{cls.name}</span>
+          {cls.methods?.map(method => (
+            <span key={method.name}>{method.name}</span>
+          ))}
+        </div>
+      ))}
+      {project.states?.map(st => <div key={st.name}>{st.name}</div>)}
+    </div>
+  ),
+}));
 
 import {createProjectFromText} from '../../utils/project';
-import {ArchitecturePreview} from './ArchitecturePreview';
-import {buildPreviewGraph} from './graphBuilder';
+import {ArchitecturePreview, detectVsCodeTheme} from './ArchitecturePreview';
 
 const FULL_SPEC = `
 class OrderService
   createOrder(): void
     call OrdersDB.insert()
-    emit OrderCreated
-    mutate CartState.clear()
-
-interface PaymentGateway
-  charge(): boolean
-
-db OrdersDB
-  pk id: uuid
-
-api /api/orders
-  POST / -> OrderService.createOrder
-
-ui Button
-
-ui CheckoutForm
-  binds OrderService
-  binds CartState
-  render ui.Button
-
-event OrderCreated
 
 state CartState
   items: string[]
 `;
 
-describe('buildPreviewGraph', () => {
-  it('builds nodes for all six draftr domains with layout positions', () => {
-    const project = createProjectFromText(FULL_SPEC, 'full.draftr');
-    const {nodes, edges} = buildPreviewGraph(project, 'TB');
-
-    const ids = nodes.map(node => node.id);
-    expect(ids).toEqual(
-      expect.arrayContaining([
-        'entity-OrderService',
-        'entity-PaymentGateway',
-        'table-OrdersDB',
-        'api-_api_orders',
-        'ui-Button',
-        'ui-CheckoutForm',
-        'event-OrderCreated',
-        'state-CartState',
-      ])
-    );
-
-    const stateNode = nodes.find(node => node.id === 'state-CartState');
-    expect(stateNode?.data.badge).toBe('state');
-    expect(stateNode?.data.variant).toBe('state');
-    expect(stateNode?.data.title).toBe('CartState');
-
-    const renderEdge = edges.find(edge => edge.label === 'render');
-    expect(renderEdge).toBeDefined();
-    expect(renderEdge?.style?.strokeDasharray).toBe('5,5');
-
-    const stateEdge = edges.find(
-      edge => edge.target === 'state-CartState' && edge.label === 'binds'
-    );
-    expect(stateEdge).toBeDefined();
-  });
-
-  it('deduplicates duplicate entity and connection IDs', () => {
-    const parsed = parseOutline('class Dup\nclass Dup\nui View\n  binds Dup');
-    const project = {
-      id: 'dup',
-      name: 'dup.draftr',
-      rawOutlineText: '',
-      classes: parsed.classes,
-      uiComponents: parsed.uiComponents,
-      tables: parsed.tables,
-      apiRoutes: parsed.apiRoutes,
-      events: parsed.events,
-      states: parsed.states,
-      connections: [...parsed.connections, ...parsed.connections],
-      createdAt: 0,
-      updatedAt: 0,
-    };
-
-    const {nodes, edges} = buildPreviewGraph(project, 'TB');
-    expect(nodes.filter(node => node.id === 'entity-Dup')).toHaveLength(1);
-    expect(new Set(edges.map(edge => edge.id)).size).toBe(edges.length);
-  });
-
-  it('resolves unresolved state and entity targets across all six prefixes', () => {
-    const project = createProjectFromText(
-      'state AuthState\n  user: string\nui Nav\n  reads AuthState',
-      'state.draftr'
-    );
-    const {edges} = buildPreviewGraph(
-      {
-        ...project,
-        connections: [
-          {
-            id: 'conn-unresolved-state',
-            sourceId: 'ui-Nav',
-            targetId: 'unresolved-AuthState',
-            type: 'binds',
-          },
-        ],
-      },
-      'LR'
-    );
-
-    expect(edges[0].target).toBe('state-AuthState');
-  });
-});
-
 describe('ArchitecturePreview', () => {
   afterEach(() => {
     cleanup();
+    document.body.className = '';
   });
 
   it('posts ready once on mount and renders the empty state before sync', () => {
@@ -186,7 +66,10 @@ describe('ArchitecturePreview', () => {
     expect(screen.getByText('draftr Architecture Diagram')).toBeTruthy();
   });
 
-  it('renders synced project entities and toggles layout without re-sending ready', () => {
+  it('syncs project into shared ArchitectureCanvas and tracks VS Code body theme', async () => {
+    document.body.className = 'vscode-light';
+    expect(detectVsCodeTheme()).toBe('light');
+
     const postMessage = vi.fn();
     render(
       <ArchitecturePreview
@@ -206,13 +89,18 @@ describe('ArchitecturePreview', () => {
       );
     });
 
-    expect(screen.getByTestId('rf-node-entity-OrderService')).toBeTruthy();
-    expect(screen.getByTestId('rf-node-state-CartState')).toBeTruthy();
-    expect(screen.getByText(/8 entities/)).toBeTruthy();
+    const canvas = screen.getByTestId('shared-canvas');
+    expect(canvas.getAttribute('data-theme')).toBe('light');
+    expect(canvas.getAttribute('data-auto-layout')).toBe('true');
+    expect(screen.getByText('OrderService')).toBeTruthy();
+    expect(screen.getByText('createOrder')).toBeTruthy();
+    expect(screen.getByText('CartState')).toBeTruthy();
 
-    const layoutButton = screen.getByRole('button', {name: 'Layout: TB'});
-    fireEvent.click(layoutButton);
-    expect(screen.getByRole('button', {name: 'Layout: LR'})).toBeTruthy();
+    await act(async () => {
+      document.body.className = 'vscode-dark';
+      await Promise.resolve();
+    });
+    expect(canvas.getAttribute('data-theme')).toBe('dark');
     expect(postMessage).toHaveBeenCalledTimes(1);
   });
 

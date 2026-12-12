@@ -12,7 +12,6 @@ import {type NodeProps, ReactFlowProvider} from '@xyflow/react';
 import React from 'react';
 import {describe, expect, it, vi} from 'vitest';
 
-import {ThemeProvider} from '../../theme/ThemeProvider';
 import {ApiNode} from './ApiNode';
 import {buildFallbackClassSnippet, ClassNode} from './ClassNode';
 import {EventNode} from './EventNode';
@@ -42,11 +41,7 @@ function createNodeProps(
 }
 
 function renderWithProviders(ui: React.ReactElement) {
-  return render(
-    <ThemeProvider>
-      <ReactFlowProvider>{ui}</ReactFlowProvider>
-    </ThemeProvider>
-  );
+  return render(<ReactFlowProvider>{ui}</ReactFlowProvider>);
 }
 
 describe('Custom XYFlow node components', () => {
@@ -88,17 +83,15 @@ describe('Custom XYFlow node components', () => {
         endpoints: [],
       };
       rerender(
-        <ThemeProvider>
-          <ReactFlowProvider>
-            <ApiNode
-              {...createNodeProps(
-                emptyRoute.id,
-                'apiNode',
-                emptyRoute as unknown as Record<string, unknown>
-              )}
-            />
-          </ReactFlowProvider>
-        </ThemeProvider>
+        <ReactFlowProvider>
+          <ApiNode
+            {...createNodeProps(
+              emptyRoute.id,
+              'apiNode',
+              emptyRoute as unknown as Record<string, unknown>
+            )}
+          />
+        </ReactFlowProvider>
       );
       expect(screen.getByText('No endpoints')).toBeDefined();
     });
@@ -137,17 +130,15 @@ describe('Custom XYFlow node components', () => {
         columns: [],
       };
       rerender(
-        <ThemeProvider>
-          <ReactFlowProvider>
-            <TableNode
-              {...createNodeProps(
-                emptyTable.id,
-                'tableNode',
-                emptyTable as unknown as Record<string, unknown>
-              )}
-            />
-          </ReactFlowProvider>
-        </ThemeProvider>
+        <ReactFlowProvider>
+          <TableNode
+            {...createNodeProps(
+              emptyTable.id,
+              'tableNode',
+              emptyTable as unknown as Record<string, unknown>
+            )}
+          />
+        </ReactFlowProvider>
       );
       expect(screen.getByText('No columns')).toBeDefined();
     });
@@ -209,17 +200,15 @@ describe('Custom XYFlow node components', () => {
         isNested: true,
       };
       rerender(
-        <ThemeProvider>
-          <ReactFlowProvider>
-            <UINode
-              {...createNodeProps(
-                nestedSpec.id,
-                'uiNode',
-                nestedSpec as unknown as Record<string, unknown>
-              )}
-            />
-          </ReactFlowProvider>
-        </ThemeProvider>
+        <ReactFlowProvider>
+          <UINode
+            {...createNodeProps(
+              nestedSpec.id,
+              'uiNode',
+              nestedSpec as unknown as Record<string, unknown>
+            )}
+          />
+        </ReactFlowProvider>
       );
 
       expect(screen.getByText('FormFields')).toBeDefined();
@@ -255,17 +244,15 @@ describe('Custom XYFlow node components', () => {
         targets: [],
       };
       rerender(
-        <ThemeProvider>
-          <ReactFlowProvider>
-            <EventNode
-              {...createNodeProps(
-                noPayload.id,
-                'eventNode',
-                noPayload as unknown as Record<string, unknown>
-              )}
-            />
-          </ReactFlowProvider>
-        </ThemeProvider>
+        <ReactFlowProvider>
+          <EventNode
+            {...createNodeProps(
+              noPayload.id,
+              'eventNode',
+              noPayload as unknown as Record<string, unknown>
+            )}
+          />
+        </ReactFlowProvider>
       );
       expect(screen.getByText('No payload')).toBeDefined();
     });
@@ -303,17 +290,15 @@ describe('Custom XYFlow node components', () => {
         fields: [],
       };
       rerender(
-        <ThemeProvider>
-          <ReactFlowProvider>
-            <StateNode
-              {...createNodeProps(
-                emptySpec.id,
-                'stateNode',
-                emptySpec as unknown as Record<string, unknown>
-              )}
-            />
-          </ReactFlowProvider>
-        </ThemeProvider>
+        <ReactFlowProvider>
+          <StateNode
+            {...createNodeProps(
+              emptySpec.id,
+              'stateNode',
+              emptySpec as unknown as Record<string, unknown>
+            )}
+          />
+        </ReactFlowProvider>
       );
       expect(screen.getByText('No fields')).toBeDefined();
     });
@@ -364,10 +349,10 @@ describe('Custom XYFlow node components', () => {
       expect(abstractSnippet).toContain(
         'abstract class AuthService extends BaseService implements Authenticable'
       );
-      expect(abstractSnippet).toContain('- secret: string');
-      expect(abstractSnippet).toContain('# retries: number');
+      expect(abstractSnippet).toContain('private secret: string');
+      expect(abstractSnippet).toContain('protected retries: number');
       expect(abstractSnippet).toContain(
-        '+ login(): Session -> UserRepo.findByEmail'
+        'public login(): Session -> UserRepo.findByEmail'
       );
 
       const ifaceSnippet = buildFallbackClassSnippet({
@@ -381,6 +366,25 @@ describe('Custom XYFlow node components', () => {
       expect(ifaceSnippet).toBe('interface AuthService');
     });
 
+    it('hides inline edit affordances in read-only mode', () => {
+      renderWithProviders(
+        <ClassNode
+          {...createNodeProps('entity-AuthService', 'classNode', {
+            ...classSpec,
+            project: mockProject,
+          })}
+        />
+      );
+
+      expect(
+        screen.queryByTitle('Edit outline text for this class')
+      ).toBeNull();
+      fireEvent.doubleClick(screen.getByText('AuthService'));
+      expect(
+        screen.queryByText('Ctrl+Enter to save, Esc to cancel')
+      ).toBeNull();
+    });
+
     it('filters members, toggles collapsible sections, and edits inline', () => {
       const onUpdateText = vi.fn();
       const onSelectEntity = vi.fn();
@@ -392,6 +396,19 @@ describe('Custom XYFlow node components', () => {
             project: mockProject,
             onUpdateText,
             onSelectEntity,
+            renderInlineEditor: ({
+              value,
+              onChange,
+            }: {
+              value: string;
+              onChange: (v: string) => void;
+            }) => (
+              <textarea
+                aria-label="inline-class-editor"
+                value={value}
+                onChange={e => onChange(e.target.value)}
+              />
+            ),
           })}
         />
       );

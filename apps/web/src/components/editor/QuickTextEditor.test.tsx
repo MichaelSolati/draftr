@@ -1,3 +1,4 @@
+import {ReferencedChips} from '@draftr/canvas';
 import {type ReferencedItem} from '@draftr/language-service';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
@@ -5,7 +6,6 @@ import {describe, expect, it, vi} from 'vitest';
 import {ThemeProvider} from '../theme/ThemeProvider';
 import {CodeEditor} from './CodeEditor';
 import {QuickTextEditor} from './QuickTextEditor';
-import {ReferencedChips} from './ReferencedChips';
 
 describe('Editor components', () => {
   it('renders ReferencedChips for all entity kinds and handles clicks', () => {
@@ -65,7 +65,7 @@ describe('Editor components', () => {
     render(
       <ThemeProvider>
         <QuickTextEditor
-          value={'class AuthService\n  + login(): void\n\nclass UserRepo'}
+          value={'class AuthService\n  public login(): void\n\nclass UserRepo'}
           onChange={vi.fn()}
           diagnostics={[
             {line: 2, message: 'Sample warning', severity: 'warning'},

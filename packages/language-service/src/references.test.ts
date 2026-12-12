@@ -42,7 +42,7 @@ describe('references', () => {
   describe('extractReferencedItems', () => {
     it('extracts class and table invocation targets, binds, types, emits, and inheritance', () => {
       const snippet = `class OrderService extends BaseService implements IOrderService
-  + create(user: UserRecord, row: OrdersTable, ev: OrderCreated): void
+  public create(user: UserRecord, row: OrdersTable, ev: OrderCreated): void
     calls PaymentGateway.charge
     query OrdersTable.insert
     emit OrderCreated
@@ -78,7 +78,7 @@ ui OrderView
 
     it('handles snippets without a project context and avoids duplicate entries', () => {
       const snippet = `class OrderService extends BaseService
-  + run(): void
+  public run(): void
     calls Helper
     calls Helper
     emit TaskDone
@@ -92,7 +92,7 @@ ui OrderView
 
   describe('extractEntityRawSnippet', () => {
     const outline = `class OrderService
-  + checkout(): boolean
+  public checkout(): boolean
 
 ui CheckoutButton
   binds OrderService

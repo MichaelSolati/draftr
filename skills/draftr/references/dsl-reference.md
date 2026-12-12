@@ -32,7 +32,7 @@ Supported logic syntax:
 
 - **Keywords**: `class Name`, `interface Name`, `abstract class Name`, `type Name`, and `function name(args): ReturnType`.
 - **Inheritance and contracts**: `extends BaseClass` and `implements InterfaceA, InterfaceB`.
-- **Visibility**: Defaults to `public`; supports `public`/`+`, `private`/`-`, and `protected`/`#`.
+- **Visibility**: Defaults to `public`; supports `public`, `private`, and `protected` keywords (typing `+ `, `- `, or `# ` at line start in the editor expands to the keyword).
 - **Optional and union types**: Supports `?` on optional properties and `|` for union types (for example, `status: "active" | "inactive"`).
 - **Level 3 verbs**: `call` or `calls`, `query`, `mutate`, `dispatch`, `emit`, and `->`.
 

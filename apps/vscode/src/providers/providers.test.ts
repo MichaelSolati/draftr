@@ -235,13 +235,13 @@ describe('VS Code project helpers and language providers', () => {
   describe('utils/project', () => {
     it('builds project snapshots, escapes regex chars, and searches blocks safely', () => {
       const project = createProjectFromText(
-        'class OrderService\n  + run(): void'
+        'class OrderService\n  public run(): void'
       );
       expect(project.classes).toHaveLength(1);
       expect(escapeRegExp('/api/v1/users/:id$1')).toBe('/api/v1/users/:id\\$1');
 
       const doc = createMockDocument(
-        'class A\n  + run(): void\n    call B.go()\nclass B\n  + go(): void'
+        'class A\n  public run(): void\n    call B.go()\nclass B\n  public go(): void'
       );
       expect(findLineByRegex(doc, /^class B\b/)?.lineIdx).toBe(3);
       expect(findLineByRegex(doc, /^class Missing\b/)).toBeNull();
@@ -261,11 +261,11 @@ describe('VS Code project helpers and language providers', () => {
 
     it('reports syntax errors, cycles, and ui-db-leak diagnostics on offending lines', () => {
       const cycleDoc = createMockDocument(`class Alpha
-  + run(): void
+  public run(): void
     call Beta.run()
 
 class Beta
-  + run(): void
+  public run(): void
     call Alpha.run()
 
 db UsersDB
@@ -291,7 +291,9 @@ ui Dashboard
     });
 
     it('validates active editor and hooks workspace document listeners', () => {
-      const doc = createMockDocument('class ValidService\n  + run(): void');
+      const doc = createMockDocument(
+        'class ValidService\n  public run(): void'
+      );
       (
         vscode.window as unknown as {
           activeTextEditor?: {document: vscode.TextDocument};
@@ -317,7 +319,7 @@ ui Dashboard
     it('suggests classes, methods, tables, types, and keywords with replacement ranges', () => {
       const provider = new DraftrCompletionItemProvider();
       const doc = createMockDocument(
-        'class OrderService\n  + process(): void\n    call Order',
+        'class OrderService\n  public process(): void\n    call Order',
         'draftr',
         false
       );
@@ -344,12 +346,12 @@ ui Dashboard
   charge(): boolean
 
 class OrderService implements Payable
-  + process(): void
+  public process(): void
     call PaymentService.charge()
     emit OrderPlaced
 
 class PaymentService
-  + charge(): boolean
+  public charge(): boolean
 
 db OrdersDB
   pk id: uuid
@@ -412,14 +414,14 @@ state CartStore
 
   describe('DraftrHoverProvider', () => {
     const doc = createMockDocument(`abstract class BaseService
-  + log(): void
+  public log(): void
 
 interface Repository
   save(): void
 
 class OrderService extends BaseService implements Repository
-  - secret: string
-  + checkout(): boolean
+  private secret: string
+  public checkout(): boolean
 
 db OrdersTable
   pk id: uuid
@@ -487,8 +489,8 @@ state CartStore
 
       const doc =
         createMockDocument(`class OrderService extends BaseService implements Payable
-  - key: string
-  + checkout(): boolean
+  private key: string
+  public checkout(): boolean
 
 ui Dashboard
   binds OrderService

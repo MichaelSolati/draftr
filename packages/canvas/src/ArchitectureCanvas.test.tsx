@@ -1,8 +1,7 @@
 import {type ArchitectureProject, type ConnectionEdge} from '@draftr/core';
-import {fireEvent, render, screen} from '@testing-library/react';
-import {describe, expect, it, vi} from 'vitest';
+import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 
-import {ThemeProvider} from '../theme/ThemeProvider';
 import {ArchitectureCanvas} from './ArchitectureCanvas';
 import {
   ALL_DOMAINS,
@@ -16,7 +15,7 @@ const sampleProject: ArchitectureProject = {
   id: 'proj-canvas-test',
   name: 'Canvas Test',
   rawOutlineText:
-    'class AuthService\n  + login(): void\n    call UserRepo.save()\n',
+    'class AuthService\n  public login(): void\n    call UserRepo.save()\n',
   classes: [
     {
       id: 'entity-AuthService',
@@ -167,6 +166,7 @@ describe('canvasHelpers', () => {
       'emits',
       'invokes',
       'query',
+      'mutate',
     ];
     const styles = types.map(type =>
       getEdgeVisualStyle({id: type, sourceId: 'a', targetId: 'b', type})
@@ -179,7 +179,8 @@ describe('canvasHelpers', () => {
       'references',
       'emits',
       'calls',
-      '',
+      'query',
+      'mutate',
     ]);
   });
 
@@ -319,23 +320,32 @@ describe('canvasHelpers', () => {
 });
 
 describe('ArchitectureCanvas', () => {
-  it('renders domain filters, canvas controls, and handles filter toggles', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('renders domain filters, themed controls, compact minimap, and layout toggle', () => {
     const onAutoLayout = vi.fn();
     const onInsertSnippet = vi.fn();
     const onSelectEntity = vi.fn();
 
-    render(
-      <ThemeProvider>
-        <ArchitectureCanvas
-          project={sampleProject}
-          onConnectWire={vi.fn()}
-          onAutoLayout={onAutoLayout}
-          onInsertSnippet={onInsertSnippet}
-          onSelectEntity={onSelectEntity}
-          selectedEntityId="entity-AuthService"
-        />
-      </ThemeProvider>
+    const {container} = render(
+      <ArchitectureCanvas
+        project={sampleProject}
+        theme="dark"
+        onConnectWire={vi.fn()}
+        onAutoLayout={onAutoLayout}
+        onInsertSnippet={onInsertSnippet}
+        onSelectEntity={onSelectEntity}
+        selectedEntityId="entity-AuthService"
+      />
     );
+
+    expect(container.querySelector('.draftr-canvas-root.dark')).not.toBeNull();
+    expect(container.querySelector('.draftr-controls')).not.toBeNull();
+    const miniMap = container.querySelector('.draftr-minimap');
+    expect(miniMap).not.toBeNull();
+    expect(miniMap?.classList.contains('draftr-minimap--active')).toBe(false);
 
     const allBtn = screen.getByRole('button', {name: 'All'});
     const logicBtn = screen.getByRole('button', {name: 'Logic'});
@@ -352,21 +362,71 @@ describe('ArchitectureCanvas', () => {
     fireEvent.click(screen.getByText('Auto Layout'));
     expect(onAutoLayout).toHaveBeenCalledTimes(1);
 
+    fireEvent.click(screen.getByRole('button', {name: 'TB'}));
+    expect(screen.getByRole('button', {name: 'LR'})).toBeDefined();
+    expect(onAutoLayout).toHaveBeenCalledTimes(2);
+
     fireEvent.click(screen.getByText('Center to Content'));
     fireEvent.click(screen.getByText('Focus'));
   });
 
-  it('opens right-click context menu on pane and inserts entity snippet', () => {
+  it('renders custom emptyState and supports read-only autoLayoutOnEmptyPositions', () => {
+    const emptyProject: ArchitectureProject = {
+      ...sampleProject,
+      classes: [],
+      uiComponents: [],
+      tables: [],
+      apiRoutes: [],
+      events: [],
+      states: [],
+      connections: [],
+    };
+
+    const {rerender, container} = render(
+      <ArchitectureCanvas
+        project={emptyProject}
+        theme="light"
+        autoLayoutOnEmptyPositions
+        emptyState={<div>No entities yet</div>}
+      />
+    );
+
+    expect(screen.getByText('No entities yet')).toBeDefined();
+    expect(container.querySelector('.draftr-canvas-root.dark')).toBeNull();
+
+    rerender(
+      <ArchitectureCanvas
+        project={sampleProject}
+        theme="light"
+        autoLayoutOnEmptyPositions
+        emptyState={<div>No entities yet</div>}
+      />
+    );
+
+    expect(screen.queryByText('No entities yet')).toBeNull();
+    fireEvent.click(screen.getByText('Auto Layout'));
+  });
+
+  it('opens right-click context menu on pane when renderContextMenu is provided', () => {
     const onInsertSnippet = vi.fn();
 
     const {container} = render(
-      <ThemeProvider>
-        <ArchitectureCanvas
-          project={sampleProject}
-          onConnectWire={vi.fn()}
-          onInsertSnippet={onInsertSnippet}
-        />
-      </ThemeProvider>
+      <ArchitectureCanvas
+        project={sampleProject}
+        onConnectWire={vi.fn()}
+        onInsertSnippet={onInsertSnippet}
+        renderContextMenu={onInsert => (
+          <div>
+            <div>Insert Entity</div>
+            <button
+              type="button"
+              onClick={() => onInsert('\nstate State_1234\n')}
+            >
+              State Slice
+            </button>
+          </div>
+        )}
+      />
     );
 
     const pane = container.querySelector('.react-flow__pane');
@@ -376,9 +436,7 @@ describe('ArchitectureCanvas', () => {
     expect(screen.getByText('Insert Entity')).toBeDefined();
 
     fireEvent.click(screen.getByText('State Slice'));
-    expect(onInsertSnippet).toHaveBeenCalledWith(
-      expect.stringMatching(/\nstate State_\d{4}\n/)
-    );
+    expect(onInsertSnippet).toHaveBeenCalledWith('\nstate State_1234\n');
     expect(screen.queryByText('Insert Entity')).toBeNull();
   });
 });

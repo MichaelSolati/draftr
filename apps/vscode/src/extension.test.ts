@@ -38,6 +38,7 @@ const vscodeMocks = vi.hoisted(() => {
     registerDefinitionProvider: vi.fn(disposable),
     registerHoverProvider: vi.fn(disposable),
     registerCodeActionsProvider: vi.fn(disposable),
+    registerOnTypeFormattingEditProvider: vi.fn(disposable),
   };
 
   const workspace = {
@@ -175,6 +176,9 @@ describe('draftr VS Code extension lifecycle', () => {
     expect(
       vscodeMocks.languages.registerCodeActionsProvider
     ).toHaveBeenCalledWith('draftr', expect.anything(), expect.anything());
+    expect(
+      vscodeMocks.languages.registerOnTypeFormattingEditProvider
+    ).toHaveBeenCalledWith('draftr', expect.anything(), ' ');
 
     const commandIds = vscodeMocks.commands.registerCommand.mock.calls.map(
       call => call[0]
