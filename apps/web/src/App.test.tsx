@@ -49,6 +49,13 @@ describe('App root integration', () => {
     expect(screen.getByText('DSL Syntax & Calling Guide')).toBeDefined();
     fireEvent.click(screen.getByTitle('Close syntax guide'));
     expect(screen.queryByText('DSL Syntax & Calling Guide')).toBeNull();
+
+    const canvasTab = screen.getByRole('tab', {name: 'Canvas'});
+    const outlineTab = screen.getByRole('tab', {name: 'Outline'});
+    fireEvent.click(canvasTab);
+    expect(canvasTab.getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(outlineTab);
+    expect(outlineTab.getAttribute('aria-selected')).toBe('true');
   });
 
   it('toggles CommandPalette via Cmd+K and triggers Fit View', async () => {

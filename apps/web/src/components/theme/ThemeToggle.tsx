@@ -41,16 +41,17 @@ export const ThemeToggle: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border border-border bg-card text-foreground hover:bg-accent transition-colors focus:outline-none focus:ring-1 focus:ring-ring"
+        aria-label={`Theme: ${theme}`}
+        className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md text-xs font-medium border border-border bg-card text-foreground hover:bg-accent transition-colors focus:outline-none focus:ring-1 focus:ring-ring whitespace-nowrap shrink-0"
         title={`Theme: ${theme}`}
       >
         {resolvedTheme === 'dark' ? (
-          <Moon className="h-3.5 w-3.5 text-indigo-400" />
+          <Moon className="h-3.5 w-3.5 text-indigo-400 shrink-0" />
         ) : (
-          <Sun className="h-3.5 w-3.5 text-amber-500" />
+          <Sun className="h-3.5 w-3.5 text-amber-500 shrink-0" />
         )}
-        <span className="capitalize">{theme}</span>
-        <ChevronDown className="h-3 w-3 text-muted-foreground" />
+        <span className="hidden sm:inline capitalize">{theme}</span>
+        <ChevronDown className="h-3 w-3 text-muted-foreground shrink-0 hidden sm:inline" />
       </button>
 
       {isOpen && (

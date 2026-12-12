@@ -10,6 +10,11 @@ const SKILL_REF_PATH = path.join(
   'skills/draftr/references/dsl-reference.md'
 );
 const DOCS_DIR = path.join(REPO_ROOT, 'apps/docs/docs');
+const DOCS_CONFIG_PATH = path.join(REPO_ROOT, 'apps/docs/docusaurus.config.ts');
+const GENERATED_LLMS_TXT_PATH = path.join(
+  REPO_ROOT,
+  'apps/docs/build/llms.txt'
+);
 const GRAMMAR_PATH = path.join(
   REPO_ROOT,
   'packages/core/src/grammar/draftr.grammar'
@@ -95,6 +100,23 @@ describe('documentation and skill reference synchronization', () => {
     for (const keyword of expectedKeywords) {
       expect(grammar).toContain(`kw<"${keyword}">`);
       expect(skillRef).toContain(`\`${keyword}`);
+    }
+  });
+
+  it('configures automatic llms.txt and llms-full.txt generation in Docusaurus', () => {
+    const config = fs.readFileSync(DOCS_CONFIG_PATH, 'utf8');
+    expect(config).toContain("'@signalwire/docusaurus-plugin-llms-txt'");
+    expect(config).toContain('enableLlmsFullTxt: true');
+    expect(config).toContain('relativePaths: false');
+    expect(config).toContain("onRouteError: 'throw'");
+
+    if (fs.existsSync(GENERATED_LLMS_TXT_PATH)) {
+      const llmsTxt = fs.readFileSync(GENERATED_LLMS_TXT_PATH, 'utf8');
+      expect(llmsTxt.startsWith('# draftr\n')).toBe(true);
+      expect(llmsTxt).toContain(
+        'https://michaelsolati.github.io/draftr/docs/reference/quick-reference.md'
+      );
+      expect(llmsTxt).toContain('https://michaelsolati.github.io/draftr/');
     }
   });
 });

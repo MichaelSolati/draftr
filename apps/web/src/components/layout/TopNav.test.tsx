@@ -44,5 +44,11 @@ describe('TopNav', () => {
 
     fireEvent.click(screen.getByTitle('Toggle DSL Syntax & Calling Guide'));
     expect(onToggleSyntaxDocs).toHaveBeenCalledTimes(1);
+
+    const docsLink = screen.getByRole('link', {name: /docs/i});
+    expect(docsLink.getAttribute('href')).toBe(
+      'https://michaelsolati.github.io/draftr/docs/'
+    );
+    expect(docsLink.getAttribute('rel')).toBe('noopener noreferrer');
   });
 });

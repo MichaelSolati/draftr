@@ -22,6 +22,44 @@ const config: Config = {
 
   clientModules: [require.resolve('./src/prism-draftr.ts')],
   plugins: [
+    [
+      '@signalwire/docusaurus-plugin-llms-txt',
+      {
+        siteTitle: 'draftr',
+        siteDescription:
+          'Declarative architecture specification language, interactive visual canvas, and architectural linter for software systems.',
+        depth: 2,
+        onRouteError: 'throw',
+        optionalLinks: [
+          {
+            title: 'draftr Web App',
+            url: 'https://michaelsolati.github.io/draftr/',
+            description:
+              'Interactive browser editor and visual architecture canvas with Mermaid export and coding agent handoff.',
+          },
+          {
+            title: 'GitHub Repository',
+            url: 'https://github.com/MichaelSolati/draftr',
+            description:
+              'Monorepo source code for @draftr/core, @draftr/theme, @draftr/language-service, @draftr/canvas, web app, VS Code extension, and agent skill.',
+          },
+          {
+            title: 'Agent Skill (SKILL.md)',
+            url: 'https://raw.githubusercontent.com/MichaelSolati/draftr/main/skills/draftr/SKILL.md',
+            description:
+              'Machine-readable coding agent skill instructions for local bridge and clipboard handoff modes.',
+          },
+        ],
+        content: {
+          enableMarkdownFiles: true,
+          enableLlmsFullTxt: true,
+          relativePaths: false,
+          includeBlog: false,
+          includePages: false,
+          includeDocs: true,
+        },
+      },
+    ],
     function allowExtensionlessWorkspaceEsm() {
       return {
         name: 'draftr-esm-resolve',

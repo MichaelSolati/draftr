@@ -8,7 +8,7 @@ Any agent modifying or extending the draftr specification language in `packages/
 - **Visibility, modifiers, and shortcuts**: Update `apps/docs/docs/syntax/modifiers.md` and `packages/language-service/src/shortcuts.ts`.
 - **Polymorphism and contracts**: Update `apps/docs/docs/syntax/polymorphism.md`.
 - **Grammar and linter rules**: Update `apps/docs/docs/reference/grammar.md` and `apps/docs/docs/reference/linter-rules.md`.
-- **In-app and agent references**: Keep `apps/web/src/components/layout/SyntaxDocPanel.tsx` and `skills/draftr/references/dsl-reference.md` (directly imported by `apps/docs/docs/reference/quick-reference.mdx`) aligned; `skills/draftr/tests/docs-sync.test.ts` validates every `draftr` code block against `parseOutline()`.
+- **In-app and agent references**: Keep `apps/web/src/components/layout/SyntaxDocPanel.tsx` and `skills/draftr/references/dsl-reference.md` (directly imported by `apps/docs/docs/reference/quick-reference.mdx`) aligned; `@signalwire/docusaurus-plugin-llms-txt` in `apps/docs/docusaurus.config.ts` auto-generates `llms.txt`, `llms-full.txt`, and per-page `.md` files (copied to `/llms.txt` and `/llms-full.txt` by `@draftr/web`), and `skills/draftr/tests/docs-sync.test.ts` validates every `draftr` code block against `parseOutline()`.
 
 ---
 

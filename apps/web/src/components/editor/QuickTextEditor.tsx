@@ -103,24 +103,25 @@ export const QuickTextEditor: React.FC<QuickTextEditorProps> = ({
   return (
     <div className="h-full flex flex-col bg-card border-r border-border overflow-hidden">
       {/* Editor Header */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-muted/40 text-xs shrink-0 select-none">
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 font-medium text-foreground">
-            <Code2 className="h-3.5 w-3.5 text-primary" />
-            <span>Quick-Text Outline</span>
+      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-muted/40 text-xs shrink-0 select-none">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 font-medium text-foreground whitespace-nowrap">
+            <Code2 className="h-3.5 w-3.5 text-primary shrink-0" />
+            <span className="hidden sm:inline">Quick-Text Outline</span>
+            <span className="sm:hidden">Outline</span>
           </div>
 
           {/* Insert Entity Dropdown */}
           {onInsertSnippet && (
-            <div className="relative" ref={insertDropdownRef}>
+            <div className="relative shrink-0" ref={insertDropdownRef}>
               <button
                 type="button"
                 onClick={() => setIsInsertOpen(prev => !prev)}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border border-border bg-background hover:bg-muted text-foreground transition-colors shadow-sm ml-1"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border border-border bg-background hover:bg-muted text-foreground transition-colors shadow-sm whitespace-nowrap"
               >
-                <Plus className="h-3 w-3 text-primary" />
+                <Plus className="h-3 w-3 text-primary shrink-0" />
                 <span>Insert Entity</span>
-                <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                <ChevronDown className="h-3 w-3 text-muted-foreground shrink-0" />
               </button>
 
               {isInsertOpen && (
@@ -136,16 +137,19 @@ export const QuickTextEditor: React.FC<QuickTextEditorProps> = ({
             </div>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
           {diagnostics.length === 0 ? (
             <span className="flex items-center gap-1 text-[11px] text-emerald-500 font-medium">
-              <CheckCircle2 className="h-3 w-3" />
-              Valid Syntax
+              <CheckCircle2 className="h-3 w-3 shrink-0" />
+              <span>Valid Syntax</span>
             </span>
           ) : (
             <span className="flex items-center gap-1 text-[11px] text-amber-500 font-medium">
-              <AlertCircle className="h-3 w-3" />
-              {diagnostics.length} diagnostic{diagnostics.length > 1 ? 's' : ''}
+              <AlertCircle className="h-3 w-3 shrink-0" />
+              <span>
+                {diagnostics.length} diagnostic
+                {diagnostics.length > 1 ? 's' : ''}
+              </span>
             </span>
           )}
           {onToggleMinimize && (
@@ -155,7 +159,7 @@ export const QuickTextEditor: React.FC<QuickTextEditorProps> = ({
               title={
                 isMinimized ? 'Expand Text Editor' : 'Minimize Text Editor'
               }
-              className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors ml-1"
+              className="hidden lg:inline-flex p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors ml-1"
             >
               {isMinimized ? (
                 <PanelLeftOpen className="h-3.5 w-3.5" />
@@ -201,14 +205,14 @@ export const QuickTextEditor: React.FC<QuickTextEditorProps> = ({
       )}
 
       {/* Footer */}
-      <div className="flex items-center justify-between px-3 py-1.5 border-t border-border bg-muted/40 text-[11px] text-muted-foreground">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-t border-border bg-muted/40 text-[11px] text-muted-foreground whitespace-nowrap shrink-0">
+        <div className="flex items-center gap-3 overflow-x-auto">
           <span>{lines.length} lines</span>
           <span>{entityCount.classes} classes</span>
           <span>{entityCount.ui} UI nodes</span>
           <span>{entityCount.connections} wires</span>
         </div>
-        <div className="text-[10px] font-medium text-primary">
+        <div className="hidden sm:block text-[10px] font-medium text-primary shrink-0">
           Indentation: 2 Spaces
         </div>
       </div>

@@ -344,7 +344,7 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
       }`}
     >
       <div className="shrink-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card/90 backdrop-blur-md px-3 py-2">
-        <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-background/60 p-1">
+        <div className="flex flex-nowrap items-center gap-1 rounded-lg border border-border bg-background/60 p-1 overflow-x-auto max-w-full">
           {DOMAIN_FILTERS.map(f => {
             const isSelected =
               f.key === 'all'
@@ -355,7 +355,7 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
                 key={f.key}
                 type="button"
                 onClick={() => handleToggleFilter(f.key)}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   isSelected
                     ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -367,21 +367,21 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-background/60 p-1">
+        <div className="flex flex-nowrap items-center gap-1 rounded-lg border border-border bg-background/60 p-1 overflow-x-auto max-w-full">
           <button
             type="button"
             onClick={() => handleAutoLayout(layoutDirection)}
             title="Auto-organize layout (Hierarchical)"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md text-foreground hover:bg-accent transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md text-foreground hover:bg-accent transition-colors whitespace-nowrap shrink-0"
           >
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
             <span>Auto Layout</span>
           </button>
           <button
             type="button"
             onClick={handleToggleDirection}
             title="Toggle layout direction (top-bottom or left-right)"
-            className="inline-flex items-center px-2 py-1 text-xs font-medium rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+            className="inline-flex items-center px-2 py-1 text-xs font-medium rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors whitespace-nowrap shrink-0"
           >
             {layoutDirection}
           </button>
@@ -389,19 +389,20 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
             type="button"
             onClick={handleCenterContent}
             title="Center to Content"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md text-foreground hover:bg-accent transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md text-foreground hover:bg-accent transition-colors whitespace-nowrap shrink-0"
           >
-            <Maximize2 className="h-3.5 w-3.5 text-primary" />
-            <span>Center to Content</span>
+            <Maximize2 className="h-3.5 w-3.5 text-primary shrink-0" />
+            <span className="hidden sm:inline">Center to Content</span>
+            <span className="sm:hidden">Center</span>
           </button>
           {selectedEntityId && (
             <button
               type="button"
               onClick={handleCenterSelected}
               title="Focus Selected Entity"
-              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-colors whitespace-nowrap shrink-0"
             >
-              <Focus className="h-3.5 w-3.5" />
+              <Focus className="h-3.5 w-3.5 shrink-0" />
               <span>Focus</span>
             </button>
           )}

@@ -1,6 +1,6 @@
 import {ArchitectureCanvas, type InlineClassEditorProps} from '@draftr/canvas';
 import {type ArchitectureProject} from '@draftr/core';
-import {PanelLeftOpen} from 'lucide-react';
+import {Code2, Network, PanelLeftOpen} from 'lucide-react';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 
 import {AgentHandoffModal} from './components/agent/AgentHandoffModal';
@@ -53,6 +53,7 @@ export const AppContent: React.FC = () => {
   } = useProjectStore();
 
   const [fitViewTrigger, setFitViewTrigger] = useState(0);
+  const [mobilePane, setMobilePane] = useState<'editor' | 'canvas'>('editor');
   const {resolvedTheme} = useTheme();
 
   const renderInlineEditor = useCallback(
@@ -160,7 +161,7 @@ export const AppContent: React.FC = () => {
   }, [diagnostics, architectureIssues]);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-background text-foreground overflow-hidden">
+    <div className="h-[100dvh] w-screen flex flex-col bg-background text-foreground overflow-hidden">
       <TopNav
         projectName={project.name}
         onOpenProjectModal={() => setIsProjectOpen(true)}
@@ -171,9 +172,50 @@ export const AppContent: React.FC = () => {
         onToggleSyntaxDocs={() => setIsSyntaxDocsOpen(prev => !prev)}
       />
 
-      <div className="flex-1 flex overflow-hidden relative">
+      <div
+        role="tablist"
+        aria-label="Workspace view"
+        className="flex lg:hidden items-center gap-1 px-2.5 py-1.5 border-b border-border bg-muted/30 shrink-0 select-none"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePane === 'editor'}
+          onClick={() => {
+            setMobilePane('editor');
+            if (isEditorMinimized) setIsEditorMinimized(false);
+          }}
+          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md text-xs font-medium transition-colors ${
+            mobilePane === 'editor'
+              ? 'bg-background text-foreground shadow-sm border border-border'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          <Code2 className="h-3.5 w-3.5" />
+          <span>Outline</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePane === 'canvas'}
+          onClick={() => {
+            setMobilePane('canvas');
+            requestAnimationFrame(() => setFitViewTrigger(prev => prev + 1));
+          }}
+          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md text-xs font-medium transition-colors ${
+            mobilePane === 'canvas'
+              ? 'bg-background text-foreground shadow-sm border border-border'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          <Network className="h-3.5 w-3.5" />
+          <span>Canvas</span>
+        </button>
+      </div>
+
+      <div className="flex-1 flex overflow-hidden relative min-h-0">
         {isEditorMinimized ? (
-          <div className="w-10 h-full border-r border-border bg-card flex flex-col items-center py-3 shrink-0 select-none">
+          <div className="hidden lg:flex w-10 h-full border-r border-border bg-card flex-col items-center py-3 shrink-0 select-none">
             <button
               type="button"
               onClick={() => setIsEditorMinimized(false)}
@@ -187,27 +229,37 @@ export const AppContent: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="w-[42%] min-w-[320px] max-w-[600px] h-full shrink-0 transition-all duration-300">
-            <QuickTextEditor
-              value={project.rawOutlineText}
-              onChange={setText}
-              project={project}
-              diagnostics={combinedDiagnostics}
-              onInsertSnippet={insertSnippet}
-              highlightedEntity={selectedEntityId}
-              onSelectEntity={setSelectedEntityId}
-              isMinimized={isEditorMinimized}
-              onToggleMinimize={() => setIsEditorMinimized(true)}
-              entityCount={{
-                classes: project.classes.length,
-                ui: project.uiComponents.length,
-                connections: project.connections.length,
-              }}
-            />
+          <div
+            className={`${
+              mobilePane === 'editor' ? 'flex w-full' : 'hidden'
+            } lg:flex lg:w-[42%] lg:min-w-[320px] lg:max-w-[600px] h-full shrink-0 transition-all duration-300`}
+          >
+            <div className="w-full h-full">
+              <QuickTextEditor
+                value={project.rawOutlineText}
+                onChange={setText}
+                project={project}
+                diagnostics={combinedDiagnostics}
+                onInsertSnippet={insertSnippet}
+                highlightedEntity={selectedEntityId}
+                onSelectEntity={setSelectedEntityId}
+                isMinimized={isEditorMinimized}
+                onToggleMinimize={() => setIsEditorMinimized(true)}
+                entityCount={{
+                  classes: project.classes.length,
+                  ui: project.uiComponents.length,
+                  connections: project.connections.length,
+                }}
+              />
+            </div>
           </div>
         )}
 
-        <div className="flex-1 h-full overflow-hidden">
+        <div
+          className={`${
+            mobilePane === 'canvas' ? 'flex w-full' : 'hidden'
+          } lg:flex flex-1 h-full overflow-hidden`}
+        >
           <ArchitectureCanvas
             project={project}
             theme={resolvedTheme}
