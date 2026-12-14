@@ -45,7 +45,7 @@ draftr is organized as an npm workspace monorepo:
 
 - `packages/`: Core parser/linter (`@draftr/core`), design tokens (`@draftr/theme`), language service (`@draftr/language-service`), and shared React Flow renderer (`@draftr/canvas`)
 - `apps/`: Web application (`@draftr/web`), VS Code extension (`draftr`), and Docusaurus documentation site (`@draftr/docs`)
-- `skills/`: Universal agent skills and local handoff bridge (`npx skills add MichaelSolati/draftr`)
+- `skills/`: Universal agent skill (`npx skills add MichaelSolati/draftr`)
 
 ## Common commands
 

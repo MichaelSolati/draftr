@@ -34,7 +34,12 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Tooling & Integrations',
       collapsed: false,
-      items: ['tooling/web-app', 'tooling/vscode', 'tooling/agent-skill'],
+      items: [
+        'tooling/web-app',
+        'tooling/vscode',
+        'tooling/agent-skill',
+        'tooling/cli',
+      ],
     },
     {
       type: 'category',

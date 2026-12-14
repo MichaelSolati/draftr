@@ -13,10 +13,6 @@ export default defineConfig({
     exclude: ['**/dist/**', '**/node_modules/**'],
     coverage: {
       provider: 'v8',
-      include: ['skills/**/*.js'],
-      thresholds: {
-        lines: 80,
-      },
     },
   },
   resolve: {

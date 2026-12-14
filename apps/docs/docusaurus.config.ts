@@ -54,7 +54,7 @@ const config: Config = {
             title: 'Agent Skill (SKILL.md)',
             url: 'https://raw.githubusercontent.com/MichaelSolati/draftr/main/skills/draftr/SKILL.md',
             description:
-              'Machine-readable coding agent skill instructions for local bridge and clipboard handoff modes.',
+              'Machine-readable coding agent skill instructions for writing, validating, and handing off specs with the draftr CLI.',
           },
         ],
         content: {

@@ -1,0 +1,57 @@
+{
+  "name": "@draftr/cli",
+  "version": "0.0.2",
+  "description": "Command-line tool to parse, lint, export, and receive draftr architecture specifications, designed for coding agents",
+  "license": "MIT",
+  "author": "Michael Solati <mkslt04@gmail.com>",
+  "homepage": "https://github.com/MichaelSolati/draftr/tree/main/packages/cli#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MichaelSolati/draftr.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/MichaelSolati/draftr/issues"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prebuild": "rimraf dist",
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --outfile=dist/index.js --external:commander --external:get-port --external:hono --external:@hono/node-server --external:open",
+    "coverage": "vitest run --coverage",
+    "fix": "run-p fix:*",
+    "fix:gts": "gts fix",
+    "lint": "run-p lint:*",
+    "lint:gts": "gts lint",
+    "lint:typescript": "tsc --noEmit",
+    "prepublishOnly": "npm run build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "commander": "^15.1.0",
+    "get-port": "^7.2.0",
+    "hono": "^5.0.2",
+    "open": "^11.0.4"
+  },
+  "devDependencies": {
+    "@draftr/core": "^0.0.2",
+    "@types/node": "^24.19.2",
+    "esbuild": "^0.28.2",
+    "rimraf": "^6.1.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.5"
+  },
+  "bin": {
+    "draftr": "./dist/index.js"
+  }
+}

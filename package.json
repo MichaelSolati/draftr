@@ -23,11 +23,11 @@
   ],
   "scripts": {
     "build": "npm run build:packages && npm run build --workspace=draftr && npm run build --workspace=@draftr/docs && npm run build --workspace=@draftr/web",
-    "build:packages": "npm run build --workspace=@draftr/core && npm run build --workspace=@draftr/language-service && npm run build --workspace=@draftr/theme && npm run build --workspace=@draftr/canvas",
+    "build:packages": "npm run build --workspace=@draftr/core && npm run build --workspace=@draftr/language-service && npm run build --workspace=@draftr/theme && npm run build --workspace=@draftr/canvas && npm run build --workspace=@draftr/cli",
     "bump": "bumpp --no-commit --no-tag --no-push -y",
     "changelog": "conventional-changelog -p conventionalcommits -i CHANGELOG.md -s",
     "commitlint": "commitlint --edit",
-    "coverage": "vitest run skills --coverage && npm run coverage --workspaces --if-present",
+    "coverage": "npm run coverage --workspaces --if-present",
     "dev": "npm run dev --workspace=@draftr/web",
     "docs:build": "npm run build --workspace=@draftr/docs",
     "docs:dev": "npm run start --workspace=@draftr/docs",
