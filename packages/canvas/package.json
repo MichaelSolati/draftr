@@ -1,6 +1,6 @@
 {
   "name": "@draftr/canvas",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Shared interactive React Flow architecture diagram renderer for draftr",
   "license": "MIT",
   "author": "Michael Solati <mkslt04@gmail.com>",
@@ -49,8 +49,8 @@
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.1",
-    "@draftr/core": "^0.0.2",
-    "@draftr/language-service": "^0.0.2",
+    "@draftr/core": "^0.0.3",
+    "@draftr/language-service": "^0.0.3",
     "@xyflow/react": "^12.12.0",
     "lucide-react": "^1.59.0"
   },

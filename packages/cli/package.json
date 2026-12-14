@@ -1,6 +1,6 @@
 {
   "name": "@draftr/cli",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Command-line tool to parse, lint, export, and receive draftr architecture specifications, designed for coding agents",
   "license": "MIT",
   "author": "Michael Solati <mkslt04@gmail.com>",
@@ -44,7 +44,7 @@
     "open": "^11.0.4"
   },
   "devDependencies": {
-    "@draftr/core": "^0.0.2",
+    "@draftr/core": "^0.0.3",
     "@types/node": "^24.19.2",
     "esbuild": "^0.28.2",
     "rimraf": "^6.1.3",

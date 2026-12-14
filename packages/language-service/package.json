@@ -1,6 +1,6 @@
 {
   "name": "@draftr/language-service",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Language service utilities for autocomplete, entity reference extraction, and semantic tokens for the draftr architecture language",
   "license": "MIT",
   "author": "Michael Solati <mkslt04@gmail.com>",
@@ -46,7 +46,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@draftr/core": "^0.0.2"
+    "@draftr/core": "^0.0.3"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

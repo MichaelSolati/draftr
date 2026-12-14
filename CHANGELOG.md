@@ -1,3 +1,20 @@
+## [0.0.3](https://github.com/MichaelSolati/draftr/compare/v0.0.2...v0.0.3) (2026-12-14)
+
+### ⚠ BREAKING CHANGES
+
+* **core:** remove -> in every position, the calls, invokes, and
+  binds aliases, and inline verbs after a method signature. Use call,
+  bind, and indented Level 3 lines instead. Event and endpoint handlers
+  are now indented `call Service.method` lines under the event or
+  endpoint; the method is required and call is the only allowed verb.
+  readonly and override are modifiers.
+
+### Features
+
+* **cli:** add @draftr/cli for agents and developers ([3a4224a](https://github.com/MichaelSolati/draftr/commit/3a4224af2674466027b63c8a07e88c70160e754d))
+* **core:** contextual keywords, handler lines, and clearer diagnostics ([b3d4f7e](https://github.com/MichaelSolati/draftr/commit/b3d4f7e08fe6a6c6b46f6eafe43e6e5313843a3f))
+* **skill:** drive the CLI and add writing and implementing guidance ([7888aa8](https://github.com/MichaelSolati/draftr/commit/7888aa8212bf22bffeb9a2af63b16b0be1347fc2))
+
 ## [0.0.2](https://github.com/MichaelSolati/draftr/compare/v0.0.1...v0.0.2) (2026-12-12)
 
 ### Features

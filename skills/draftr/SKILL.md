@@ -11,14 +11,14 @@ license: MIT
 compatibility: "Requires Node.js >=22 and npm registry access to run npx @draftr/cli. Clipboard handoff needs no runtime."
 metadata:
   author: Michael Solati
-  version: "0.0.2"
+  version: "0.0.3"
 ---
 
 # draftr
 
 draftr is a text DSL for architecture specs plus a visual canvas. This skill has no bundled scripts: everything runs through the published CLI, `@draftr/cli` (command `draftr`).
 
-Run it with `npx @draftr/cli@0.0.2 <command>`. If `draftr` is already installed, `draftr <command>` is equivalent. Commands print JSON to stdout, except `export`, which prints Mermaid. Exit codes: `0` ok, `1` the spec has errors or the command failed, `2` bad usage.
+Run it with `npx @draftr/cli@0.0.3 <command>`. If `draftr` is already installed, `draftr <command>` is equivalent. Commands print JSON to stdout, except `export`, which prints Mermaid. Exit codes: `0` ok, `1` the spec has errors or the command failed, `2` bad usage.
 
 ## Syntax at a glance
 
@@ -74,11 +74,11 @@ This covers common cases. For modifiers, relationships, operators, polymorphism,
 
 1. Start from the syntax above. Read `references/writing-specs.md` for layout patterns and common fixes, and `references/dsl-reference.md` for per-entity detail.
 2. Draft the spec from the user's requirements into a `.draftr` file.
-3. Run `npx @draftr/cli@0.0.2 check <file>`. It prints `{ok, diagnostics, architectureIssues}`.
+3. Run `npx @draftr/cli@0.0.3 check <file>`. It prints `{ok, diagnostics, architectureIssues}`.
    - `diagnostics` are syntax problems with a `line` number.
    - `architectureIssues` are lint findings with an `id` and `description`.
 4. Fix every `error` and re-run until `ok` is `true`. Review `warning` and `info` items and fix those that are real design problems.
-5. Run `npx @draftr/cli@0.0.2 inspect <file>` to confirm the parsed entities and connections match what the user asked for. Use `export <file> --format mermaid-class|mermaid-er|mermaid-flow` for diagrams.
+5. Run `npx @draftr/cli@0.0.3 inspect <file>` to confirm the parsed entities and connections match what the user asked for. Use `export <file> --format mermaid-class|mermaid-er|mermaid-flow` for diagrams.
 
 Pass `-` as the file to read the spec from stdin.
 
@@ -90,7 +90,7 @@ Run `check` on the file and report the diagnostics and issues. Do not rewrite th
 
 Choose by where you run.
 
-**Local agent with a browser on the same machine.** Start `npx @draftr/cli@0.0.2 listen` as a background task and capture its stdout. Tell the user:
+**Local agent with a browser on the same machine.** Start `npx @draftr/cli@0.0.3 listen` as a background task and capture its stdout. Tell the user:
 
 > draftr is opening in your browser. Design your architecture, click **Send to Agent**, then **Send to Agent Bridge**.
 
