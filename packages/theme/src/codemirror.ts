@@ -20,7 +20,7 @@ export const draftrLanguage = LRLanguage.define({
         'class interface type ui db api event state function': t.keyword,
 
         // Control / action verbs (Purple)
-        'calls call invokes emit dispatch query mutate render action binds bind extends implements':
+        'call emit dispatch query mutate render action bind extends implements':
           t.controlKeyword,
         ActionVerb: t.controlKeyword,
         '->': t.controlKeyword,

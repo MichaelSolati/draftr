@@ -1,9 +1,13 @@
 import type {SyntaxNode, SyntaxNodeRef} from '@lezer/common';
 
 import {parser} from '../grammar/index';
-import type {ParseContext, ParseResult} from '../types';
+import type {ParseContext, ParserDiagnostic, ParseResult} from '../types';
 import {parseAction} from './actions';
-import {handleApiEndpointDeclaration, handleApiRouteDeclaration} from './api';
+import {
+  checkColonPathParams,
+  handleApiEndpointDeclaration,
+  handleApiRouteDeclaration,
+} from './api';
 import {
   handleClassDeclaration,
   handleMethodDeclaration,
@@ -49,15 +53,32 @@ export function parseOutline(text: string): ParseResult {
 
   const tree = parser.parse(text);
 
+  // One bad token derails every line after it, so report only the first
+  // error in each top-level entity and on each line.
+  const generic = new Set<ParserDiagnostic>();
+  const reported = new Set<string>();
+  const entities: {from: number; to: number}[] = [];
+  for (let n = tree.topNode.firstChild; n; n = n.nextSibling) {
+    if (n.name !== '⚠') entities.push({from: n.from, to: n.to});
+  }
   tree.cursor().iterate((node: SyntaxNodeRef) => {
-    if (node.name === '⚠') {
-      ctx.result.diagnostics.push({
-        line: getLine(node.from),
-        message: 'Syntax error',
-        severity: 'error',
-      });
-    }
+    if (node.name !== '⚠') return;
+    const entity = entities.find(e => node.from >= e.from && node.from < e.to);
+    const line = getLine(node.from);
+    const keys = [entity ? `entity-${entity.from}` : '', `line-${line}`];
+    if (keys.some(k => k && reported.has(k))) return;
+    keys.forEach(k => reported.add(k));
+    const token = text.slice(node.from, node.to).trim();
+    const diagnostic: ParserDiagnostic = {
+      line,
+      message: token ? `Unexpected "${token}"` : 'Syntax error',
+      severity: 'error',
+    };
+    generic.add(diagnostic);
+    ctx.result.diagnostics.push(diagnostic);
   });
+
+  checkColonPathParams(ctx);
 
   function walk(node: SyntaxNode | null, parentNode?: string) {
     if (!node) return;
@@ -94,7 +115,7 @@ export function parseOutline(text: string): ParseResult {
         handleApiEndpointDeclaration(ctx, node, parentNode);
         break;
       case 'EventDeclaration':
-        handleEventDeclaration(ctx, node, walk);
+        handleEventDeclaration(ctx, node);
         break;
       case 'FunctionDeclaration':
         handleFunctionDeclaration(ctx, node);
@@ -139,7 +160,7 @@ export function parseOutline(text: string): ParseResult {
 
   walk(tree.topNode);
 
-  // Resolution pass
+  // Targets can be declared after the line that references them, so resolve them after the walk.
   for (const conn of ctx.result.connections) {
     if (conn.targetId.startsWith('unresolved-')) {
       const targetName = conn.targetId.slice('unresolved-'.length);
@@ -156,14 +177,13 @@ export function parseOutline(text: string): ParseResult {
   }
 
   // Filter out generic syntax errors on lines that already have specific diagnostics
-  ctx.result.diagnostics = ctx.result.diagnostics.filter(d => {
-    if (d.message === 'Syntax error') {
-      return !ctx.result.diagnostics.some(
-        other => other.line === d.line && other.message !== 'Syntax error'
-      );
-    }
-    return true;
-  });
+  ctx.result.diagnostics = ctx.result.diagnostics.filter(
+    d =>
+      !generic.has(d) ||
+      !ctx.result.diagnostics.some(
+        other => other.line === d.line && !generic.has(other)
+      )
+  );
 
   return ctx.result;
 }

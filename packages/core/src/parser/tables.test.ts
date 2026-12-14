@@ -9,7 +9,7 @@ db users
   pk id: string
   unique email: string
   organization_id?: Organization.id
-  fk role_id: string fk -> Role.id
+  fk role_id: Role.id
   default index status: string
   nullable bio?: string
 `;

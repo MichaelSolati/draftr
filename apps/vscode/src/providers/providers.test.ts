@@ -272,7 +272,7 @@ db UsersDB
   pk id: uuid
 
 ui Dashboard
-  binds UsersDB`);
+  bind UsersDB`);
 
       const diagnostics = computeDiagnostics(cycleDoc);
       const codes = diagnostics.map(d => d.code);
@@ -359,7 +359,7 @@ db OrdersDB
 ui Button
 
 ui CheckoutView
-  binds OrderService
+  bind OrderService
   render ui.Button
 
 event OrderPlaced(OrderEvent)
@@ -430,7 +430,7 @@ db OrdersTable
 ui Button
 
 ui Dashboard
-  binds OrderService
+  bind OrderService
   render ui.Button
   ui Header
 
@@ -493,7 +493,7 @@ state CartStore
   public checkout(): boolean
 
 ui Dashboard
-  binds OrderService
+  bind OrderService
 
 db Orders
   pk id: uuid
@@ -536,12 +536,12 @@ state CartStore
   pk id: uuid
 
 ui Dashboard
-  binds UsersTable
+  bind UsersTable
   call UsersTable`);
 
       const bindsDiag = new vscode.Diagnostic(
         new vscode.Range(new vscode.Position(4, 2), new vscode.Position(4, 18)),
-        'UI binds DB',
+        'UI bind DB',
         vscode.DiagnosticSeverity.Warning
       );
       bindsDiag.source = 'draftr';
@@ -549,7 +549,7 @@ ui Dashboard
 
       const callDiag = new vscode.Diagnostic(
         new vscode.Range(new vscode.Position(5, 2), new vscode.Position(5, 17)),
-        'UI calls DB',
+        'UI call DB',
         vscode.DiagnosticSeverity.Warning
       );
       callDiag.source = 'draftr';
@@ -574,7 +574,7 @@ ui Dashboard
       const edit1 = actions[1].edit as unknown as {
         edits: Array<{newText: string}>;
       };
-      expect(edit0.edits[0].newText).toBe('  binds AppService');
+      expect(edit0.edits[0].newText).toBe('  bind AppService');
       expect(edit1.edits[0].newText).toBe('  call AppService');
     });
   });

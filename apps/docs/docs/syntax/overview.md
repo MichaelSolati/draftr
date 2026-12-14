@@ -56,6 +56,10 @@ class OrderService
     emit OrderPlaced(cartId)
 ```
 
+## Names, comments, and generics
+
+Lines starting with `//` are comments. Keywords such as `state`, `query`, `get`, or `render` only act as keywords at the start of a construct, so you can use them as property, method, parameter, or type names. Types accept generics such as `Promise<void>`.
+
 ## Next steps
 
 Explore the dedicated pages for each object type to learn their specific modifiers, allowed verbs, and best practices.

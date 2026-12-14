@@ -28,7 +28,7 @@ db Users
 ui Button
 
 ui LoginForm
-  binds AuthService
+  bind AuthService
   render ui.Button
 ```
 

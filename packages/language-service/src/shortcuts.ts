@@ -35,11 +35,7 @@ export function computeDraftrIndent(prevLineText: string): number {
     return currentIndent + 2;
   }
 
-  if (
-    /^(?:calls|call|invokes|emit|dispatch|query|mutate|render|->)\s+/i.test(
-      trimmed
-    )
-  ) {
+  if (/^(?:call|emit|dispatch|query|mutate|render)\s+/i.test(trimmed)) {
     return currentIndent;
   }
 
@@ -96,7 +92,7 @@ export function resolveShortcutExpansion(
   } else if (symbol === '#') {
     replacement = 'protected ';
   } else if (symbol === '->') {
-    replacement = context === 'ui' ? 'binds ' : 'call ';
+    replacement = context === 'ui' ? 'bind ' : 'call ';
   }
 
   if (!replacement) {

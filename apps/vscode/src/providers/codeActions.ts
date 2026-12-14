@@ -1,7 +1,6 @@
 import * as vscode from 'vscode';
 
-const DIRECT_DB_VERB_RE =
-  /\b(binds|call|calls|query|mutate)\s+([A-Za-z0-9_$]+)/;
+const DIRECT_DB_VERB_RE = /\b(bind|call|query|mutate)\s+([A-Za-z0-9_$]+)/;
 
 /** Provides Quick Fix code actions for draftr architectural lint diagnostics. */
 export class DraftrCodeActionProvider implements vscode.CodeActionProvider {
@@ -32,7 +31,7 @@ export class DraftrCodeActionProvider implements vscode.CodeActionProvider {
         const replacement = line.text.replace(
           DIRECT_DB_VERB_RE,
           (_, verb: string) =>
-            verb === 'binds' ? 'binds AppService' : 'call AppService'
+            verb === 'bind' ? 'bind AppService' : 'call AppService'
         );
         const edit = new vscode.WorkspaceEdit();
         edit.replace(document.uri, line.range, replacement);

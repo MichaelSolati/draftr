@@ -11,7 +11,7 @@ describe('draftr shared editor shortcuts', () => {
     expect(computeDraftrIndent('  ')).toBe(2);
     expect(computeDraftrIndent('class OrderService')).toBe(2);
     expect(computeDraftrIndent('  public createOrder(): void')).toBe(4);
-    expect(computeDraftrIndent('    calls OrdersDB.insert()')).toBe(4);
+    expect(computeDraftrIndent('    call OrdersDB.insert()')).toBe(4);
     expect(computeDraftrIndent('  public id: string')).toBe(2);
   });
 
@@ -52,7 +52,7 @@ describe('draftr shared editor shortcuts', () => {
     expect(resolveShortcutExpansion('  ->', 'ui')).toEqual({
       startColumn: 2,
       endColumn: 4,
-      replacement: 'binds ',
+      replacement: 'bind ',
     });
     expect(resolveShortcutExpansion('    ->', 'class')).toEqual({
       startColumn: 4,

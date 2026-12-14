@@ -9,7 +9,7 @@ ui UserDashboard
   prop title?: string
   prop count: number
   emit selected: User
-  binds UserState
+  bind UserState
   render UserCard
 
   ui UserCard

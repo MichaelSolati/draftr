@@ -6,7 +6,7 @@ describe('parseOutline integration & error recovery', () => {
   it('parses a multi-entity architecture outline and resolves all edges', () => {
     const code = `
 ui UserDashboard
-  binds UserState
+  bind UserState
   render UserCard
 
 state UserState
@@ -22,9 +22,11 @@ db UserDb
   name: string
 
 api /api/v1/users
-  GET /: User[] -> UserService.getUsers
+  GET /: User[]
+    call UserService.getUsers
 
-event UserCreated(id: string) -> UserService.notify
+event UserCreated(id: string)
+  call UserService.notify
 `;
     const result = parseOutline(code);
 
@@ -61,7 +63,7 @@ event UserCreated(id: string) -> UserService.notify
     const code = `
 class BrokenService
   doWork(): void
-    -> emit
+    emit
 `;
     const result = parseOutline(code);
     expect(result.diagnostics.length).toBeGreaterThan(0);
@@ -77,8 +79,38 @@ class BrokenService
 class %%% Invalid
 `;
     const result = parseOutline(code);
-    expect(result.diagnostics.some(d => d.message === 'Syntax error')).toBe(
-      true
+    expect(result.diagnostics).toHaveLength(1);
+    expect(result.diagnostics[0].severity).toBe('error');
+  });
+});
+
+describe('parseOutline syntax diagnostics', () => {
+  it('names the unexpected token', () => {
+    const result = parseOutline('class %%% Invalid\n');
+    expect(result.diagnostics).toHaveLength(1);
+    expect(result.diagnostics[0].message).toMatch(
+      /^(Unexpected ".+"|Syntax error)$/
     );
+  });
+
+  it('reports one error per top-level entity', () => {
+    const result = parseOutline(`
+class A
+  ??? one
+  ??? two
+  ??? three
+
+class B
+  ??? four
+`);
+    expect(result.diagnostics.map(d => d.line)).toEqual([3, 8]);
+  });
+});
+
+describe('stray top-level lines', () => {
+  it('reports one diagnostic per line', () => {
+    const result = parseOutline('class A\nthis line is not valid\nclass B\n');
+    expect(result.diagnostics).toHaveLength(1);
+    expect(result.diagnostics[0].line).toBe(2);
   });
 });

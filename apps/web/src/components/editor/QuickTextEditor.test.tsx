@@ -37,7 +37,7 @@ describe('Editor components', () => {
     const {container} = render(
       <ThemeProvider>
         <CodeEditor
-          value={'class AuthService\n  calls UserRepo.save'}
+          value={'class AuthService\n  call UserRepo.save'}
           onChange={onChange}
           showReferencedChips={true}
           showFooter={true}

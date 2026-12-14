@@ -5,8 +5,10 @@ import {parseOutline} from './index';
 describe('events, functions, and state parsing', () => {
   it('parses events with payload types and targets', () => {
     const code = `
-event OrderPlaced(orderId: string) -> OrderNotifier.sendEmail
-event UserRegistered(user: UserData) -> AnalyticsService.track
+event OrderPlaced(orderId: string)
+  call OrderNotifier.sendEmail
+event UserRegistered(user: UserData)
+  call AnalyticsService.track
 `;
     const result = parseOutline(code);
 
@@ -24,7 +26,7 @@ event UserRegistered(user: UserData) -> AnalyticsService.track
   it('parses top-level functions with actions', () => {
     const code = `
 function calculateTax(subtotal: number, rate?: number): number
-  -> query TaxTable.getRate
+  query TaxTable.getRate
 `;
     const result = parseOutline(code);
 

@@ -341,7 +341,7 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
 
         let cleanMethodLine = methodLine;
         const arrowIndex = methodLine.indexOf('->');
-        const callsIndex = methodLine.search(/\b(?:call|invokes)\b/i);
+        const callsIndex = methodLine.search(/\bcall\b/i);
         if (arrowIndex !== -1) {
           cleanMethodLine = methodLine.slice(0, arrowIndex).trimEnd();
         } else if (callsIndex !== -1) {
@@ -366,8 +366,6 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
           const nextTrimmed = lines[insertAt].trim();
           if (
             nextTrimmed.startsWith('call ') ||
-            nextTrimmed.startsWith('invokes ') ||
-            nextTrimmed.startsWith('->') ||
             nextTrimmed.startsWith('- ') ||
             nextTrimmed.startsWith('+ ')
           ) {

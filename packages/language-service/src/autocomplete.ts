@@ -39,12 +39,9 @@ export const DSL_KEYWORDS = [
   {label: 'api', detail: 'REST API route declaration'},
   {label: 'event', detail: 'Event emission declaration'},
   {label: 'state', detail: 'State store slice declaration'},
-  {label: 'binds', detail: 'Bind service to UI component'},
   {label: 'bind', detail: 'Bind service to UI component'},
   {label: 'call', detail: 'Invoke class method, API, or function'},
-  {label: 'calls', detail: 'Invoke method on service'},
   {label: 'emit', detail: 'Emit event message or UI event'},
-  {label: 'emits', detail: 'Emit event message'},
   {label: 'dispatch', detail: 'Dispatch state action or mutation'},
   {label: 'query', detail: 'Query database table'},
   {label: 'mutate', detail: 'Mutate database table'},
@@ -82,7 +79,7 @@ const ACTION_OR_CALL_NODE_NAMES = new Set([
 const PREV_SIBLING_ACTION_NAMES = new Set(['ActionVerb', 'BindsDeclaration']);
 
 const ACTION_VERB_REGEX =
-  /^(->|calls?|invokes?|binds?|emit|emits?|dispatch|dispatches?|query|queries?|mutate|mutates?|render|renders?|-)$/;
+  /^(->|call|bind|emit|dispatch|query|mutate|render|-)$/;
 
 /**
  * Extract active word prefix and context before cursor
@@ -164,7 +161,7 @@ export function getActiveTokenInfo(
   const prefix = match ? match[1] : '';
 
   const isSubBullet =
-    /^[ \t]*(-|->|calls?|invokes?|binds?|emit|emits?|dispatch|dispatches?|query|queries?|mutate|mutates?|render|renders?)[ \t]+/.test(
+    /^[ \t]*(-|->|call|bind|emit|dispatch|query|mutate|render)[ \t]+/.test(
       line
     );
   const isLineStart = /^[ \t]*[-+#A-Za-z0-9_$.]*$/.test(line);

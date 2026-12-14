@@ -43,12 +43,12 @@ describe('references', () => {
     it('extracts class and table invocation targets, binds, types, emits, and inheritance', () => {
       const snippet = `class OrderService extends BaseService implements IOrderService
   public create(user: UserRecord, row: OrdersTable, ev: OrderCreated): void
-    calls PaymentGateway.charge
+    call PaymentGateway.charge
     query OrdersTable.insert
     emit OrderCreated
 
 ui OrderView
-  binds OrderService
+  bind OrderService
   emit OrderSubmitted
 `;
       const refs = extractReferencedItems(snippet, mockProject);
@@ -79,8 +79,8 @@ ui OrderView
     it('handles snippets without a project context and avoids duplicate entries', () => {
       const snippet = `class OrderService extends BaseService
   public run(): void
-    calls Helper
-    calls Helper
+    call Helper
+    call Helper
     emit TaskDone
     emit TaskDone
 `;
@@ -95,7 +95,7 @@ ui OrderView
   public checkout(): boolean
 
 ui CheckoutButton
-  binds OrderService
+  bind OrderService
 
 db OrdersTable
   pk id: uuid
@@ -104,7 +104,7 @@ db OrdersTable
     it('extracts the exact raw declaration block for a matching entity name', () => {
       const snippet = extractEntityRawSnippet(outline, 'CheckoutButton');
       expect(snippet).toContain('ui CheckoutButton');
-      expect(snippet).toContain('binds OrderService');
+      expect(snippet).toContain('bind OrderService');
       expect(snippet).not.toContain('OrdersTable');
     });
 

@@ -8,15 +8,17 @@ sidebar_position: 2
 
 The Draftr architectural linter analyzes the structural graph and warns you about boundary leaks, invalid verb targets, and missing contracts.
 
+The linter runs on the entities that parsed. If the parser reports `diagnostics` (syntax errors), fix those first: a spec that mostly failed to parse can show few or no lint issues.
+
 ## Rules index
 
-| Rule code | Severity | Description | Fix |
+| Rule id | Severity | Description | Fix |
 | :--- | :--- | :--- | :--- |
-| `ui-db-leak` | **Error** | A UI component directly accesses, queries, or mutates a database table. | Route data access through a service class or state slice. |
-| `circular-inheritance` | **Error** | An inheritance loop exists in an `extends` hierarchy. | Break the circular inheritance loop. |
-| `missing-interface` | **Error** | A class specifies an `implements` interface that does not exist in the project. | Declare the missing interface or correct the name. |
-| `unimplemented-method` | **Error** | A class claims to implement an interface but omits one or more required methods. | Add the missing method signature to the class. |
-| `signature-mismatch` | **Warning** | An implemented method defines a return type that conflicts with the interface definition. | Harmonize the return type with the interface contract. |
-| `missing-call-target` | **Warning** | An invocation points to an entity or method that does not exist. | Declare the target entity or correct the target name. |
-| `missing-foreign-key-target` | **Warning** | A foreign key references a non-existent table or column (`fk -> Table.col`). | Declare the target table or column. |
-| `orphan-entity` | **Info** | An entity has zero incoming or outgoing relationship connections. | Connect the entity to the application graph or remove it if unused. |
+| `missing-target-<Source>-<Target>` | **Error** | An invocation references a class, function, or other entity that does not exist. | Declare the target or correct the name. |
+| `missing-fk-table-<Table>-<Target>` | **Error** | A foreign key (`fk col: Table.col`) references a table that does not exist. | Declare the target table or correct the reference. |
+| `missing-superclass-<Class>-<Superclass>` | **Error** | A class extends a class that does not exist. | Declare the superclass or correct the name. |
+| `missing-interface-<Class>-<Interface>` | **Error** | A class implements an interface that does not exist. | Declare the interface or correct the name. |
+| `circular-inheritance-<Class>` | **Error** | An inheritance loop exists in an `extends` hierarchy. | Break the loop. |
+| `missing-contract-method-<Class>-<Interface>-<Method>` | **Warning** | A class implements an interface but omits a method the interface declares. | Add the missing method to the class. |
+| `ui-db-leak-<Component>-<Table>` | **Warning** | A UI component binds directly to a database table. | Route data access through a service class or state slice. |
+| `cycle-<A>-<B>` | **Warning** | A circular call chain exists between classes. | Break the cycle, for example by introducing an event or an interface. |

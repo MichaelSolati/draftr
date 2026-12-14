@@ -6,9 +6,12 @@ describe('api routes and endpoints parsing', () => {
   it('parses routes and endpoints with verbs, types, and handlers', () => {
     const code = `
 api /api/v1/users
-  GET /: ListUsersResponse -> UserController.list
-  POST / (req: CreateUserRequest): User -> mutate UserController.create
-  DELETE /{id}: void -> delete UserController.remove
+  GET /: ListUsersResponse
+    call UserController.list
+  POST / (req: CreateUserRequest): User
+    call UserController.create
+  DELETE /{id}: void
+    call UserController.remove
 `;
     const result = parseOutline(code);
 
@@ -35,5 +38,54 @@ api /api/v1/users
       c => c.sourceId === route.id && c.sourceMember === '/'
     );
     expect(edge?.targetMember).toBe('list');
+  });
+
+  it('parses {param} path segments, including nested ones', () => {
+    const result = parseOutline(`
+api /api/v1/users
+  GET /{userId}(string): User
+    call UserController.get
+  GET /{userId}/orders/{orderId}(): Order
+`);
+
+    expect(result.diagnostics).toEqual([]);
+    const [byId, nested] = result.apiRoutes[0].endpoints;
+    expect(byId.name).toBe('/{userId}');
+    expect(byId.requestType).toBe('string');
+    expect(nested.name).toBe('/{userId}/orders/{orderId}');
+  });
+
+  it('reports :param path segments with a hint to use braces', () => {
+    const result = parseOutline(`
+api /api/v1/users
+  GET /:id(string): User
+`);
+
+    expect(result.diagnostics).toEqual([
+      {
+        line: 3,
+        message: 'Use {name} for path parameters, not :name',
+        severity: 'error',
+      },
+    ]);
+  });
+});
+
+describe('route path characters', () => {
+  it('accepts dots, tildes, percent signs, and at signs', () => {
+    const result = parseOutline(`
+api /data
+  GET /stickers.json(): StickerIndex
+  GET /@v2.3.1/names.csv(): Names
+  GET /files/{id}.webp(string): Image
+  GET /~me/a%20b(): Page
+`);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.apiRoutes[0].endpoints.map(e => e.name)).toEqual([
+      '/stickers.json',
+      '/@v2.3.1/names.csv',
+      '/files/{id}.webp',
+      '/~me/a%20b',
+    ]);
   });
 });

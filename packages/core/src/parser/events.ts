@@ -1,13 +1,12 @@
 import type {SyntaxNode} from '@lezer/common';
 
 import type {EventSpec, FunctionSpec, ParseContext} from '../types';
-import {parseAction} from './actions';
+import {parseAction, parseHandler} from './actions';
 import {getChildren, getText, parseParamList, parseVisibility} from './utils';
 
 export function handleEventDeclaration(
   ctx: ParseContext,
-  node: SyntaxNode,
-  walk: (child: SyntaxNode | null, parentId?: string) => void
+  node: SyntaxNode
 ): void {
   const name = getText(node.getChild('Identifier'), ctx.text);
   const id = `event-${name}`;
@@ -29,27 +28,9 @@ export function handleEventDeclaration(
   const eventSpec: EventSpec = {id, name, payloadType, targets: []};
   ctx.result.events.push(eventSpec);
 
-  const targetNode = node.getChild('InvocationTarget');
-  if (targetNode) {
-    const targetStr = getText(targetNode, ctx.text);
-    const parts = targetStr.split('.');
-    const targetClass = parts[0].trim();
-    const targetMethod =
-      parts.length > 1 ? parts.slice(1).join('.').trim() : 'handle';
-    eventSpec.targets.push({targetClass, targetMethod});
-    ctx.result.connections.push({
-      id: `edge-${id}-emits->${targetClass}.${targetMethod}`,
-      sourceId: id,
-      targetId: `unresolved-${targetClass}`,
-      targetMember: targetMethod,
-      type: 'emits',
-    });
-  }
-
-  let child = node.firstChild;
-  while (child) {
-    walk(child, id);
-    child = child.nextSibling;
+  for (const action of getChildren(node, 'ActionDeclaration')) {
+    const handler = parseHandler(ctx, action, id, undefined, 'emits');
+    if (handler) eventSpec.targets.push(handler);
   }
 }
 

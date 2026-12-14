@@ -1,12 +1,26 @@
 import type {SyntaxNode} from '@lezer/common';
 
-import type {
-  ApiEndpoint,
-  ConnectionEdge,
-  HttpMethod,
-  ParseContext,
-} from '../types';
+import type {ApiEndpoint, HttpMethod, ParseContext} from '../types';
+import {parseHandler} from './actions';
 import {getChildren, getText} from './utils';
+
+const COLON_PATH_PARAM =
+  /^\s*(?:api|GET|POST|PUT|PATCH|DELETE)\s+\S*\/:[A-Za-z_]/;
+
+/** Flags `/:id` route params, which don't parse because `:` separates types. */
+export function checkColonPathParams(ctx: ParseContext): void {
+  let offset = 0;
+  for (const line of ctx.text.split('\n')) {
+    if (COLON_PATH_PARAM.test(line)) {
+      ctx.result.diagnostics.push({
+        line: ctx.getLine(offset),
+        message: 'Use {name} for path parameters, not :name',
+        severity: 'error',
+      });
+    }
+    offset += line.length + 1;
+  }
+}
 
 export function handleApiRouteDeclaration(
   ctx: ParseContext,
@@ -71,31 +85,18 @@ export function handleApiEndpointDeclaration(
     r.endpoints.push(ep);
   }
 
-  const callNode = node.getChild('InvocationTarget');
-  if (callNode && parentNode) {
-    const verbNode = node.getChild('ActionVerb');
-    const verb = verbNode ? getText(verbNode, ctx.text).toLowerCase() : 'call';
-    const callStr = getText(callNode, ctx.text);
-    const parts = callStr.split('.');
-    const targetClass = parts[0].trim();
-    const targetMethod =
-      parts.length > 1 ? parts.slice(1).join('.').trim() : '';
-    const epId = `${parentNode}-${method}-${name.replace(/[^a-zA-Z0-9]/g, '_')}`;
-    ctx.result.connections.push({
-      id: `edge-${epId}->${targetClass}${targetMethod ? '.' + targetMethod : ''}`,
-      sourceId: parentNode,
-      sourceMember: name,
-      targetId: `unresolved-${targetClass}`,
-      targetMember: targetMethod || undefined,
-      type: verb === 'call' ? 'invokes' : (verb as ConnectionEdge['type']),
-    });
-
-    const route = ctx.result.apiRoutes.find(rt => rt.id === parentNode);
-    if (route && route.endpoints.length > 0) {
-      route.endpoints[route.endpoints.length - 1].targetHandler = {
-        targetClass,
-        targetMethod,
-      };
+  const route = ctx.result.apiRoutes.find(rt => rt.id === parentNode);
+  const endpoint = route?.endpoints[route.endpoints.length - 1];
+  for (const action of getChildren(node, 'ActionDeclaration')) {
+    const handler = parseHandler(
+      ctx,
+      action,
+      parentNode ?? '',
+      name,
+      'invokes'
+    );
+    if (handler && endpoint && !endpoint.targetHandler) {
+      endpoint.targetHandler = handler;
     }
   }
 }

@@ -18,7 +18,7 @@ import {saveProject} from './lib/storage/db';
 import {useProjectStore} from './lib/store/useProjectStore';
 
 const STARTER_OUTLINE =
-  'class MainService\n  public start(): void\n\nui App\n  binds MainService\n';
+  'class MainService\n  public start(): void\n\nui App\n  bind MainService\n';
 
 /**
  * Main workspace shell connecting the Zustand project store to the outline

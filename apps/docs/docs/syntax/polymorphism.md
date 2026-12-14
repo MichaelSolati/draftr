@@ -32,7 +32,7 @@ class SqlService extends BaseService implements Repository
 
 The Draftr linter validates inheritance hierarchies and contracts automatically:
 
-1. **Circular inheritance (`circular-inheritance`):** Detects and prevents circular inheritance loops (for example, where `A extends B` and `B extends A`).
-2. **Missing interface (`missing-interface`):** Flags an error if an `implements` clause references an undeclared interface.
-3. **Unimplemented methods (`unimplemented-method`):** Flags an error if an implementing class omits any method required by an interface.
-4. **Signature mismatch (`signature-mismatch`):** Warns if an implemented method declares a return type that conflicts with the interface definition.
+1. **Circular inheritance (`circular-inheritance`):** Flags an error for circular inheritance loops (for example, where `A extends B` and `B extends A`).
+2. **Missing superclass (`missing-superclass`):** Flags an error if an `extends` clause references an undeclared class.
+3. **Missing interface (`missing-interface`):** Flags an error if an `implements` clause references an undeclared interface.
+4. **Missing contract method (`missing-contract-method`):** Warns if an implementing class omits a method that the interface declares.

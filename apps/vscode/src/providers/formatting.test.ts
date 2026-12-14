@@ -89,7 +89,7 @@ describe('DraftrOnTypeFormattingProvider', () => {
       ' '
     );
     expect(uiArrowEdits[0]).toEqual(
-      expect.objectContaining({newText: 'binds '})
+      expect.objectContaining({newText: 'bind '})
     );
 
     const classArrowDoc = createMockDocument(

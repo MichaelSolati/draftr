@@ -100,15 +100,6 @@ export function handleMethodDeclaration(
   const c = ctx.result.classes.find(cl => cl.id === parentNode);
   if (c) c.methods.push(methodSig);
 
-  const inlineTarget = node.getChild('InvocationTarget');
-  if (inlineTarget && parentNode) {
-    const inlineCall = parseAction(ctx, node, parentNode, name);
-    if (inlineCall && c) {
-      methodSig.calls = methodSig.calls || [];
-      methodSig.calls.push(inlineCall);
-    }
-  }
-
   if (parentNode) {
     getChildren(node, 'ActionDeclaration').forEach(a => {
       const call = parseAction(ctx, a, parentNode, name);

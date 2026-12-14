@@ -17,7 +17,7 @@ These shortcuts are editor macros, not canonical draftr grammar. The `@draftr/co
 | `+ ` | `public ` | Sets member visibility to public. |
 | `- ` | `private ` | Sets member visibility to private. |
 | `# ` | `protected ` | Sets member visibility to protected. |
-| `-> ` | `binds ` (in `ui`) / `call ` (in `class`) | Starts a context-aware binding or invocation statement. |
+| `-> ` | `bind ` (in `ui`) / `call ` (in `class`) | Starts a context-aware binding or invocation statement. |
 
 ## Tooling expansion behavior
 

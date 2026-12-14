@@ -135,8 +135,7 @@ export function createDraftrCompletions(project?: ArchitectureProject) {
       {label: 'override', type: 'keyword', info: 'Override base member'},
 
       // Invocations
-      {label: 'calls', type: 'keyword', info: 'Call target method/class'},
-      {label: 'binds', type: 'keyword', info: 'Bind logic service to UI'},
+      {label: 'call', type: 'keyword', info: 'Call target method/class'},
       {label: 'bind', type: 'keyword', info: 'Bind logic service to UI'},
 
       // HTTP Verbs

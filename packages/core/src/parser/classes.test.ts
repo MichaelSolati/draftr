@@ -84,10 +84,67 @@ type TokenPayload
     expect(result.classes[2].kind).toBe('type');
   });
 
-  it('reports syntax diagnostics for raw +, -, and # visibility symbols', () => {
+  it('reports a diagnostic for raw +, -, and # visibility symbols', () => {
     const result = parseOutline(
       'class Legacy\n  + open(): void\n  - secret: string\n  # guard(): void\n'
     );
-    expect(result.diagnostics.length).toBeGreaterThanOrEqual(3);
+    expect(result.diagnostics).toHaveLength(1);
+    expect(result.diagnostics[0].line).toBe(2);
+  });
+});
+
+describe('keywords as names', () => {
+  it('accepts keywords as property, method, and parameter names', () => {
+    const result = parseOutline(`
+class Store
+  state: UiState
+  query: string
+  state(): NetworkState
+  get(url: string): string | null
+  set(key: string, value: string): void
+  type(char: string): void
+  private render(): void
+  canDownload(state: DownloadState, index: number): boolean
+  get total: number
+  bundled: function
+`);
+    expect(result.diagnostics).toEqual([]);
+    const [store] = result.classes;
+    expect(store.properties.map(p => p.name)).toEqual([
+      'state',
+      'query',
+      'total',
+      'bundled',
+    ]);
+    expect(store.methods.map(m => m.name)).toEqual([
+      'state',
+      'get',
+      'set',
+      'type',
+      'render',
+      'canDownload',
+    ]);
+    expect(store.methods[5].parameters.map(p => p.name)).toEqual([
+      'state',
+      'index',
+    ]);
+    expect(store.properties[3].type).toBe('function');
+  });
+
+  it('still reads keywords as keywords in keyword positions', () => {
+    const result = parseOutline(`
+class Service
+  load(): void
+    query Db.find
+    emit Loaded
+state Cart
+  items: Item[]
+`);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.classes[0].methods[0].calls?.map(c => c.verb)).toEqual([
+      'query',
+      'emit',
+    ]);
+    expect(result.states).toHaveLength(1);
   });
 });

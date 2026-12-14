@@ -73,7 +73,7 @@ describe('autocomplete', () => {
 
   describe('getActiveTokenInfo', () => {
     it('detects invocation context when cursor is inside or after an action verb', () => {
-      const text = 'class A\n  public run(): void\n    calls Order';
+      const text = 'class A\n  public run(): void\n    call Order';
       const info = getActiveTokenInfo(text, text.length);
       expect(info.prefix).toBe('Order');
       expect(info.isAfterArrowOrCall).toBe(true);
@@ -81,7 +81,7 @@ describe('autocomplete', () => {
     });
 
     it('detects invocation context via previous sibling when verb is followed by incomplete token', () => {
-      const text = 'class A\n  public run(): void\n    calls !';
+      const text = 'class A\n  public run(): void\n    call !';
       const info = getActiveTokenInfo(text, text.length);
       expect(info.isAfterArrowOrCall).toBe(true);
     });
@@ -114,14 +114,14 @@ describe('autocomplete', () => {
 
   describe('getAutocompleteSuggestions & suggestCompletions', () => {
     it('suggests class methods and properties after dot notation', () => {
-      const text = 'class A\n  public run(): void\n    calls OrderService.';
+      const text = 'class A\n  public run(): void\n    call OrderService.';
       const items = suggestCompletions(text, text.length, mockProject);
       expect(items.map(i => i.label)).toContain('checkout()');
       expect(items.map(i => i.label)).toContain('orderCount');
     });
 
     it('filters class members after dot notation with prefix', () => {
-      const text = 'class A\n  public run(): void\n    calls OrderService.ch';
+      const text = 'class A\n  public run(): void\n    call OrderService.ch';
       const items = suggestCompletions(text, text.length, mockProject);
       expect(items).toHaveLength(1);
       expect(items[0].insertText).toBe('OrderService.checkout()');
@@ -135,7 +135,7 @@ describe('autocomplete', () => {
     });
 
     it('suggests classes, methods, and tables in invocation context', () => {
-      const text = 'class A\n  public run(): void\n    calls Order';
+      const text = 'class A\n  public run(): void\n    call Order';
       const items = suggestCompletions(text, text.length, mockProject);
       expect(items.some(i => i.label === 'OrderService')).toBe(true);
       expect(items.some(i => i.label === 'OrderService.checkout')).toBe(true);

@@ -21,7 +21,7 @@ import {parseOutline} from '@draftr/core';
 
 const outline = `
 ui Storefront
-  binds CartState
+  bind CartState
   render ProductGrid
 
 state CartState

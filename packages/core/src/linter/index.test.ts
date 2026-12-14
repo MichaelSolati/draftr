@@ -7,7 +7,8 @@ describe('Architecture Linter Integration', () => {
   it('detects unresolved method targets', () => {
     const text = `
 class ServiceA
-  public run(): void -> NonExistentService.action
+  public run(): void
+    call NonExistentService.action
 `;
     const parsed = parseOutline(text);
     const project = {
@@ -27,10 +28,12 @@ class ServiceA
   it('detects circular dependencies', () => {
     const text = `
 class ServiceA
-  public callB(): void -> ServiceB.action
+  public callB(): void
+    call ServiceB.action
 
 class ServiceB
-  public callA(): void -> ServiceA.action
+  public callA(): void
+    call ServiceA.action
 `;
     const parsed = parseOutline(text);
     const project = {
@@ -55,14 +58,15 @@ class ServiceA
   public doWork(): void
 
 class ServiceB
-  public doOther(): void -> ServiceA.doWork
+  public doOther(): void
+    call ServiceA.doWork
 
 db Orders
   pk id: uuid
   fk user_id: MissingUsers.id
 
 ui OrderView
-  binds Orders
+  bind Orders
 `;
     const parsed = parseOutline(text);
     const project = {

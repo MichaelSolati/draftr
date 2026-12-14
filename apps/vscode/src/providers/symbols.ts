@@ -86,7 +86,7 @@ export class DraftrDocumentSymbolProvider
         new vscode.DocumentSymbol(
           ui.name,
           ui.boundLogicEntities?.length
-            ? `binds ${ui.boundLogicEntities.join(', ')}`
+            ? `bind ${ui.boundLogicEntities.join(', ')}`
             : 'UI component',
           vscode.SymbolKind.Module,
           range,

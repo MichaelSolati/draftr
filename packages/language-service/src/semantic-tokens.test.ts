@@ -21,7 +21,7 @@ describe('semantic-tokens', () => {
     const code = `class OrderService extends BaseService
   public count: number = "default"
   public checkout(amount: OrderTotal): boolean
-    calls PaymentGateway.charge
+    call PaymentGateway.charge
 
 function helperFn(): void
 

@@ -24,7 +24,7 @@ const outline = `class OrderService
   public checkout(): boolean
 
 ui CheckoutForm
-  calls `;
+  call `;
 
 const parsed = parseOutline(outline);
 const suggestions = suggestCompletions(outline, outline.length, {
@@ -51,7 +51,7 @@ import {
 
 const outline = `class OrderService extends BaseService implements Auditable
   public createOrder(user: UserRecord): OrderRecord
-    calls PaymentGateway.charge
+    call PaymentGateway.charge
     emit OrderCreated
 `;
 

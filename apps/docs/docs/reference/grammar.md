@@ -12,6 +12,7 @@ This page defines the formal Extended Backus-Naur Form (EBNF) grammar for Draftr
 
 ```ebnf
 Spec             ::= ( Entity | Comment | BlankLine )* ;
+Comment          ::= "//" { any character except newline } ;
 
 Entity           ::= ClassDecl
                    | AbstractClassDecl
@@ -52,11 +53,14 @@ Visibility       ::= "public" | "private" | "protected" | "readonly" ;
 Modifier         ::= "get" | "set" | "static" | "async" | "action" | "prop" | "emit" | "param" | "return" ;
 ColumnConstraint ::= "pk" | "fk" | "unique" | "nullable" | "index" | "default" ;
 HttpVerb         ::= "GET" | "POST" | "PUT" | "DELETE" | "PATCH" ;
+Path             ::= "/" { PathChar | "/" | "{" Identifier "}" } ;
+PathChar         ::= letter | digit | "_" | "-" | "." | "~" | "%" | "@" ;
 
 Type             ::= SimpleType ( "|" SimpleType )* ;
-SimpleType       ::= Identifier [ "?" ] [ "[]" ] ;
+SimpleType       ::= Identifier [ "<" Type { "," Type } ">" ] [ "?" ] [ "[]" ] ;
 Target           ::= Identifier [ "." Identifier ] ;
 ParamList        ::= Identifier [ "?" ] ":" Type ( "," Identifier [ "?" ] ":" Type )* ;
 Indent2          ::= "  " ;
+(* An Identifier may equal a keyword; keywords only act as keywords at the start of a construct. *)
 Indent4          ::= "    " ;
 ```

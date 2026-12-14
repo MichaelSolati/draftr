@@ -101,13 +101,13 @@ describe('draftr VS Code extension scaffold', () => {
       compiledByGroup.declarations.some(re => re.test('table Orders'))
     ).toBe(true);
     expect(
-      compiledByGroup.actions.some(re => re.test('  binds AuthService'))
+      compiledByGroup.actions.some(re => re.test('  bind AuthService'))
     ).toBe(true);
     expect(
       compiledByGroup.actions.some(re => re.test('  render ui.Button'))
     ).toBe(true);
     expect(
-      compiledByGroup.actions.some(re => re.test('    calls Repo.save()'))
+      compiledByGroup.actions.some(re => re.test('    call Repo.save()'))
     ).toBe(true);
     expect(compiledByGroup.db_modifiers.some(re => re.test('  pk id'))).toBe(
       true

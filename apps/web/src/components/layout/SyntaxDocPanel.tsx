@@ -53,13 +53,13 @@ const SYNTAX_SECTIONS: readonly SectionItem[] = [
   },
   {
     title: 'REST API Routes',
-    desc: 'Define endpoints using HTTP verbs (GET, POST, PUT, DELETE, PATCH). Connect endpoints to handlers with "->".',
-    code: 'api /api/v1/orders\n  POST /checkout(OrderPayload): OrderResponse -> OrderService.checkout\n  GET /list(): Order[]',
+    desc: 'Define endpoints using HTTP verbs (GET, POST, PUT, DELETE, PATCH). Name the handler with an indented "call Service.method" under each endpoint. Wrap path parameters in braces, like /{id}.',
+    code: 'api /api/v1/orders\n  POST /checkout(OrderPayload): OrderResponse\n    call OrderService.checkout\n  GET /list(): Order[]\n  GET /{id}(string): Order\n    call OrderService.findOrder',
   },
   {
     title: 'UI Components & Composition',
     desc: 'Declare UI trees with "prop", "emit", and "render". The payload block is omitted on "render" for clean component trees.',
-    code: 'ui AppLayout\n  prop title: string\n  prop sidebarVisible?: boolean\n  emit logout: void\n  render ui.NavigationSidebar\n  binds AuthService',
+    code: 'ui AppLayout\n  prop title: string\n  prop sidebarVisible?: boolean\n  emit logout: void\n  render ui.NavigationSidebar\n  bind AuthService',
   },
   {
     title: 'State Store Slices',
@@ -136,7 +136,8 @@ export const SyntaxDocPanel: React.FC<SyntaxDocPanelProps> = ({
             shortcuts <code>+ </code>, <code>- </code>, <code># </code>)
             <br />
             <strong>Level 3 (4 sp):</strong> Invocations &amp; Calls (
-            <code>calls</code>, <code>binds</code>, <code>-&gt;</code>)
+            <code>call</code>, <code>query</code>, <code>mutate</code>,{' '}
+            <code>dispatch</code>, <code>emit</code>, <code>render</code>)
           </p>
 
           <div className="pt-1 border-t border-border/50">

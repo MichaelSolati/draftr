@@ -61,4 +61,4 @@ Both the web editor and the VS Code extension share Space-triggered typing short
 | `+ ` | `public ` | Sets member visibility to public. |
 | `- ` | `private ` | Sets member visibility to private. |
 | `# ` | `protected ` | Sets member visibility to protected. |
-| `-> ` | `binds ` or `call ` | Inserts `binds ` inside `ui` blocks and `call ` inside classes or methods. |
+| `-> ` | `bind ` or `call ` | Inserts `bind ` inside `ui` blocks and `call ` inside classes or methods. |

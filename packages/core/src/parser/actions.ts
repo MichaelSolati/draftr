@@ -86,3 +86,39 @@ export function parseAction(
   if (payload) callObj.payload = payload;
   return callObj;
 }
+
+/** Parses a `call Target.method` line under an event or endpoint. */
+export function parseHandler(
+  ctx: ParseContext,
+  node: SyntaxNode,
+  sourceId: string,
+  sourceMember: string | undefined,
+  type: ConnectionEdge['type']
+): {targetClass: string; targetMethod: string} | undefined {
+  const line = ctx.getLine(node.from);
+  const verb = getText(node.getChild('ActionVerb'), ctx.text);
+  const [targetClass, ...rest] = getText(
+    node.getChild('InvocationTarget'),
+    ctx.text
+  ).split('.');
+  const targetMethod = rest.join('.');
+  const problem =
+    verb !== 'call'
+      ? `Handlers use call, not "${verb}"`
+      : !targetMethod
+        ? `Handler must name a method, for example "call ${targetClass}.method"`
+        : '';
+  if (problem) {
+    ctx.result.diagnostics.push({line, message: problem, severity: 'error'});
+    return undefined;
+  }
+  ctx.result.connections.push({
+    id: `edge-${sourceId}-${sourceMember ?? ''}->${targetClass}.${targetMethod}`,
+    sourceId,
+    sourceMember,
+    targetId: `unresolved-${targetClass}`,
+    targetMember: targetMethod,
+    type,
+  });
+  return {targetClass, targetMethod};
+}

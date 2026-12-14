@@ -59,21 +59,14 @@
     "actions": {
       "patterns": [
         {
-          "match": "\\b(call|calls|invokes|binds|emit|emits|dispatch|query|mutate|render)\\b\\s+([A-Za-z0-9_$]+)\\s*\\(",
+          "match": "\\b(call|bind|emit|dispatch|query|mutate|render)\\b\\s+([A-Za-z0-9_$]+)\\s*\\(",
           "captures": {
             "1": {"name": "keyword.control.action.draftr"},
             "2": {"name": "entity.name.function.draftr"}
           }
         },
         {
-          "match": "(->)\\s*([A-Za-z0-9_$]+)\\s*\\(",
-          "captures": {
-            "1": {"name": "keyword.control.arrow.draftr"},
-            "2": {"name": "entity.name.function.draftr"}
-          }
-        },
-        {
-          "match": "\\b(call|calls|invokes|binds|emit|emits|dispatch|query|mutate|render)\\b\\s+([A-Za-z0-9_$]+)(?:\\.([A-Za-z0-9_$]+))?",
+          "match": "\\b(call|bind|emit|dispatch|query|mutate|render)\\b\\s+([A-Za-z0-9_$]+)(?:\\.([A-Za-z0-9_$]+))?",
           "captures": {
             "1": {"name": "keyword.control.action.draftr"},
             "2": {"name": "entity.name.type.class.draftr"},
@@ -81,20 +74,8 @@
           }
         },
         {
-          "match": "(->)\\s*([A-Za-z0-9_$]+)(?:\\.([A-Za-z0-9_$]+))?",
-          "captures": {
-            "1": {"name": "keyword.control.arrow.draftr"},
-            "2": {"name": "entity.name.type.class.draftr"},
-            "3": {"name": "entity.name.function.draftr"}
-          }
-        },
-        {
-          "match": "\\b(call|calls|invokes|binds|emit|emits|dispatch|query|mutate|render)\\b",
+          "match": "\\b(call|bind|emit|dispatch|query|mutate|render)\\b",
           "name": "keyword.control.action.draftr"
-        },
-        {
-          "match": "->",
-          "name": "keyword.control.arrow.draftr"
         }
       ]
     },

@@ -18,7 +18,8 @@ class UserService
   public name: string
   private hash(): string
   protected validate(token: string): boolean
-  public login(username: string, pass: string): boolean -> AuthService.verify
+  public login(username: string, pass: string): boolean
+    call AuthService.verify
 
 class AuthService
   public verify(user: string): boolean
@@ -65,7 +66,7 @@ class Dog extends Animal implements Pet
   public bark(): void
 
 ui DogView
-  binds Dog
+  bind Dog
 `;
       const parsed = parseOutline(text);
       const project: ArchitectureProject = {
@@ -228,7 +229,7 @@ class Service
 
 ui App
   ui Child
-    binds Service
+    bind Service
 
 api /api/v1
 db Database

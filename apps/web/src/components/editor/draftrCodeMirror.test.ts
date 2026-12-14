@@ -36,7 +36,7 @@ describe('draftrCodeMirror extensions', () => {
     });
 
     it('preserves 4 spaces after a calls line', () => {
-      const indent = computeDraftrIndent('    calls UserRepo');
+      const indent = computeDraftrIndent('    call UserRepo');
       expect(indent).toBe(4);
     });
 
@@ -111,7 +111,7 @@ describe('draftrCodeMirror extensions', () => {
       expect(labels).toContain('extends');
       expect(labels).toContain('implements');
       expect(labels).toContain('override');
-      expect(labels).toContain('calls');
+      expect(labels).toContain('call');
     });
 
     it('returns null when not explicit and no word match', () => {
@@ -197,7 +197,7 @@ describe('draftrCodeMirror extensions', () => {
       });
     });
 
-    it('expands -> to binds when typed under a ui component', () => {
+    it('expands -> to bind when typed under a ui component', () => {
       const state = EditorState.create({
         doc: 'ui CheckoutCard\n  ->',
       });
@@ -206,8 +206,8 @@ describe('draftrCodeMirror extensions', () => {
       const handled = handleDraftrShortcut({state, dispatch}, pos, pos, ' ');
       expect(handled).toBe(true);
       expect(dispatch).toHaveBeenCalledWith({
-        changes: {from: pos - 2, to: pos, insert: 'binds '},
-        selection: {anchor: pos - 2 + 6},
+        changes: {from: pos - 2, to: pos, insert: 'bind '},
+        selection: {anchor: pos - 2 + 5},
       });
     });
 
