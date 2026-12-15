@@ -4,12 +4,13 @@ import {describe, expect, it, vi} from 'vitest';
 import {EntityInsertMenu} from './EntityInsertMenu';
 
 describe('EntityInsertMenu', () => {
-  it('renders all 6 entity templates and emits valid snippets on click', () => {
+  it('renders all 7 entity templates and emits valid snippets on click', () => {
     const onInsert = vi.fn();
     render(<EntityInsertMenu onInsert={onInsert} />);
 
     const cases: Array<{label: string; expectedPrefix: RegExp}> = [
       {label: 'Class / Service', expectedPrefix: /\nclass Service_\d{4}\n/},
+      {label: 'Function', expectedPrefix: /\nfunction run_\d{4}\(\): void\n/},
       {label: 'Database Table', expectedPrefix: /\ndb Table_\d{4}\n/},
       {
         label: 'REST API Route',
@@ -29,6 +30,6 @@ describe('EntityInsertMenu', () => {
       expect(lastArg).toMatch(expectedPrefix);
     }
 
-    expect(onInsert).toHaveBeenCalledTimes(6);
+    expect(onInsert).toHaveBeenCalledTimes(7);
   });
 });

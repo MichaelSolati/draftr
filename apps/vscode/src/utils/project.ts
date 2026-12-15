@@ -23,6 +23,7 @@ export function parseProjectFromText(
       apiRoutes: result.apiRoutes,
       events: result.events,
       states: result.states,
+      functions: result.functions,
       connections: result.connections,
       updatedAt: now,
       createdAt: now,

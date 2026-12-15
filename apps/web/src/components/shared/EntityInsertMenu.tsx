@@ -1,4 +1,12 @@
-import {Box, Database, Globe, Layers, Layout, Zap} from 'lucide-react';
+import {
+  Box,
+  Database,
+  Globe,
+  Layers,
+  Layout,
+  SquareFunction,
+  Zap,
+} from 'lucide-react';
 import React from 'react';
 
 interface EntityTemplate {
@@ -15,6 +23,12 @@ const ENTITY_TEMPLATES: readonly EntityTemplate[] = [
     icon: <Box className="h-3.5 w-3.5 text-purple-500" />,
     buildSnippet: suffix =>
       `\nclass Service_${suffix}\n  public execute(): void\n`,
+  },
+  {
+    label: 'Function',
+    description: 'Standalone procedure',
+    icon: <SquareFunction className="h-3.5 w-3.5 text-indigo-500" />,
+    buildSnippet: suffix => `\nfunction run_${suffix}(): void\n`,
   },
   {
     label: 'Database Table',
