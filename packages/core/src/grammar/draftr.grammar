@@ -127,7 +127,7 @@ ApiEndpointDeclaration {
 }
 
 ActionDeclaration {
-  ActionVerb InvocationTarget ParamList? (":" Type)?
+  ActionVerb (InvocationTarget | FunctionTarget | EndpointTarget) ParamList? (":" Type)?
   newline
 }
 
@@ -168,6 +168,14 @@ InvocationTarget {
   Identifier ("." Identifier)?
 }
 
+FunctionTarget {
+  "::" Identifier
+}
+
+EndpointTarget {
+  (Identifier | RoutePath) HttpMethod RoutePath
+}
+
 TypeComponent { (Identifier | String) ("." Identifier)* ("[" "]")* ("<" Type ("," Type)* ">")? }
 Type { TypeComponent ("|" TypeComponent)* }
 
@@ -194,6 +202,6 @@ kw<term> { @specialize[@name={term}]<Word, term> }
   space { $[ \t]+ }
   String { '"' !["]* '"' | "'" ![']* "'" }
   "|"
-  "(" ")" "[" "]" ":" "," "." "?"
+  "(" ")" "[" "]" ":" "::" "," "." "?"
   @precedence { Comment, RoutePath, Word }
 }

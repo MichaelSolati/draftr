@@ -65,7 +65,7 @@ state CartStore
 
 - **Entities:** `class`, `abstract class`, `interface`, `type`, `function`, `ui`, `db`, `api`, `event`, `state`.
 - **Contracts:** `extends`, `implements`; visibility `public` (default), `private`, `protected`; `?` for optional, `|` for unions.
-- **Wiring:** `call`, `query`, `mutate`, `dispatch`, `emit` inside methods; `bind` and `render ui.Name` for UI; `fk col: Table.col` for tables. A route or event names its handler with `call Service.method` on an indented line under it (the method is required). Route path parameters use braces (`/{id}`), never `:id`.
+- **Wiring:** `call`, `query`, `mutate`, `dispatch`, `emit` inside methods; `bind` and `render ui.Name` for UI; `fk col: Table.col` for tables. A route or event names its handler with `call Service.method` or `call ::function` on an indented line under it. In a class method, `call x` calls a method of the same class, `call Class.x` another class's method, `call ::x` a function, and `call Api VERB /path` an API endpoint. Route path parameters use braces (`/{id}`), never `:id`.
 - **Comments:** start with `//`. There is no `#` comment.
 
 This covers common cases. For modifiers, relationships, operators, polymorphism, and lint rules, fetch https://michaelsolati.github.io/draftr/llms-full.txt (the full docs as one text file) and search it for the keyword you need.

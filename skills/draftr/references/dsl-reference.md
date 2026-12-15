@@ -107,6 +107,7 @@ api /api/v1/orders
 Supported API syntax:
 
 - **Keyword**: `api /path/prefix`.
+- **Calling an endpoint**: Another entity calls it with `call Api VERB /path`, for example `call Orders POST /orders`. A bare `call Orders` or `call Orders.create` is an error.
 - **HTTP verbs**: `GET`, `POST`, `PUT`, `PATCH`, and `DELETE`.
 - **Path parameters**: Wrap the name in braces: `/{id}` or `/{userId}/orders/{orderId}`. The `:id` form is not supported. Paths can also contain `.`, `~`, `%`, and `@` (`/stickers.json`, `/@v2.3.1/names.csv`).
 
@@ -125,7 +126,7 @@ class UserService
 
 Supported event syntax:
 
-- **Keyword**: `event EventName(PayloadType)`, with one indented `call TargetService.handlerMethod` per handler (the method is required).
+- **Keyword**: `event EventName(PayloadType)`, with one indented `call TargetService.handlerMethod` or `call ::function` per handler (the method is required for a class).
 - **Emission**: Inside a method, `emit EventName` links the method to the event.
 
 ## Client state slices
@@ -144,3 +145,10 @@ Supported state syntax:
 
 - **Keyword**: `state StoreName`.
 - **Members**: Plain state fields, computed accessors (`get`), and mutating actions (`action`).
+
+## Call targets
+
+- `call x` in a class method calls method `x` of that class. `call Class.x` calls another class's method. `call ::x` calls a function. `call Api VERB /path` calls an API endpoint.
+- A bare `call x` is an error outside a class method. A class can't be called, so `call Cart` is an error. A function takes no member, so `call ::x.y` is a syntax error.
+- `emit`, `query`, `mutate`, `dispatch`, and `render` take an entity name matched exactly, including case.
+- Every target must exist. A missing class, method, function, or endpoint is an error.

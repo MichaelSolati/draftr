@@ -38,8 +38,8 @@ const SYNTAX_SECTIONS: readonly SectionItem[] = [
   },
   {
     title: 'Level 3: Invocations & Verbs',
-    desc: 'Connect components using verbs: "call" (class/api/function), "emit" (event/ui), "dispatch" (state), "query"/"mutate" (db), and "render" (ui).',
-    code: 'class OrderService\n  checkout(cart: Cart): Order\n    call PaymentService.charge(cart.total)\n    query Inventory.findBySku(cart.sku)\n    dispatch CartStore.reset()\n    emit OrderPlaced(cart.id)',
+    desc: 'Connect components using verbs: "call" (method, "::function", or "Api VERB /path"), "emit" (event/ui), "dispatch" (state), "query"/"mutate" (db), and "render" (ui). A bare "call x" calls a method of the same class.',
+    code: 'function formatMoney(value: number): string\n\nclass OrderService\n  checkout(cart: Cart): Order\n    call ::formatMoney\n    call PaymentService.charge(cart.total)\n    query Inventory.findBySku(cart.sku)\n    dispatch CartStore.reset()\n    emit OrderPlaced(cart.id)',
   },
   {
     title: 'Polymorphism & Contracts',
@@ -53,7 +53,7 @@ const SYNTAX_SECTIONS: readonly SectionItem[] = [
   },
   {
     title: 'REST API Routes',
-    desc: 'Define endpoints using HTTP verbs (GET, POST, PUT, DELETE, PATCH). Name the handler with an indented "call Service.method" under each endpoint. Wrap path parameters in braces, like /{id}.',
+    desc: 'Define endpoints using HTTP verbs (GET, POST, PUT, DELETE, PATCH). Name the handler with an indented "call Service.method" under each endpoint. Other entities call an endpoint with "call Api VERB /path". Wrap path parameters in braces, like /{id}.',
     code: 'api /api/v1/orders\n  POST /checkout(OrderPayload): OrderResponse\n    call OrderService.checkout\n  GET /list(): Order[]\n  GET /{id}(string): Order\n    call OrderService.findOrder',
   },
   {

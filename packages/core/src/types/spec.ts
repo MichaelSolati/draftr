@@ -14,9 +14,16 @@ export interface MethodParameter {
   isOptional?: boolean;
 }
 
-export interface MethodCall {
+/** What a call line names: a function (`::name`) or an API endpoint (`Api VERB /path`). */
+export type CallTargetKind = 'function' | 'endpoint';
+
+export interface HandlerTarget {
   targetClass: string;
   targetMethod: string;
+  targetKind?: CallTargetKind;
+}
+
+export interface MethodCall extends HandlerTarget {
   verb?:
     | 'call'
     | 'emit'
@@ -120,7 +127,7 @@ export interface ApiEndpoint {
   name: string;
   requestType?: string;
   responseType?: string;
-  targetHandler?: {targetClass: string; targetMethod: string};
+  targetHandler?: HandlerTarget;
 }
 
 export interface ApiRouteSpec {
@@ -135,7 +142,7 @@ export interface EventSpec {
   id: string;
   name: string;
   payloadType?: string;
-  targets: Array<{targetClass: string; targetMethod: string}>;
+  targets: HandlerTarget[];
   position?: {x: number; y: number};
 }
 

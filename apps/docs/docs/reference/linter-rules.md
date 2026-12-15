@@ -14,7 +14,7 @@ The linter runs on the entities that parsed. If the parser reports `diagnostics`
 
 | Rule id | Severity | Description | Fix |
 | :--- | :--- | :--- | :--- |
-| `missing-target-<Source>-<Target>` | **Error** | An invocation references a class, function, or other entity that does not exist. | Declare the target or correct the name. |
+| `missing-target-<Source>-<Target>` | **Error** | An invocation references an entity, method, function, or endpoint that does not exist. | Declare the target or correct the name. |
 | `missing-fk-table-<Table>-<Target>` | **Error** | A foreign key (`fk col: Table.col`) references a table that does not exist. | Declare the target table or correct the reference. |
 | `missing-superclass-<Class>-<Superclass>` | **Error** | A class extends a class that does not exist. | Declare the superclass or correct the name. |
 | `missing-interface-<Class>-<Interface>` | **Error** | A class implements an interface that does not exist. | Declare the interface or correct the name. |

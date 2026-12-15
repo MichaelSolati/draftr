@@ -3,7 +3,7 @@
 // Define your system using indentation (0, 2, and 4 spaces).
 
 ui WebStorefront
-  call CheckoutAPI.checkout()
+  call CheckoutAPI POST /api/checkout(cartId: string)
 
 api CheckoutAPI
   POST /api/checkout(cartId: string): boolean

@@ -46,7 +46,7 @@ EndpointList     ::= ( Indent2 HttpVerb Path [ "(" [ ParamList ] ")" ] [ ":" Typ
 UiMemberList     ::= ( Indent2 ( "prop" Identifier [ "?" ] ":" Type | "emit" Identifier [ "(" Type ")" ] | "render" Target ) Newline )* ;
 StateMemberList  ::= ( Indent2 ( Identifier [ "?" ] ":" Type | "get" Identifier ":" Type | "action" Identifier "(" [ ParamList ] ")" Newline [ InvocationList ] ) )* ;
 
-Invocation       ::= Indent4 Verb Target [ "(" [ Payload ] ")" ] Newline ;
+Invocation       ::= Indent4 Verb ( Target | FunctionTarget | EndpointTarget ) [ "(" [ Payload ] ")" ] Newline ;
 Verb             ::= "call" | "emit" | "dispatch" | "query" | "mutate" | "render" ;
 
 Visibility       ::= "public" | "private" | "protected" | "readonly" ;
@@ -59,6 +59,8 @@ PathChar         ::= letter | digit | "_" | "-" | "." | "~" | "%" | "@" ;
 Type             ::= SimpleType ( "|" SimpleType )* ;
 SimpleType       ::= Identifier [ "<" Type { "," Type } ">" ] [ "?" ] [ "[]" ] ;
 Target           ::= Identifier [ "." Identifier ] ;
+FunctionTarget   ::= "::" Identifier ;
+EndpointTarget   ::= ( Identifier | Path ) HttpVerb Path ;
 ParamList        ::= Identifier [ "?" ] ":" Type ( "," Identifier [ "?" ] ":" Type )* ;
 Indent2          ::= "  " ;
 (* An Identifier may equal a keyword; keywords only act as keywords at the start of a construct. *)

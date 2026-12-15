@@ -80,6 +80,13 @@ export function handleApiEndpointDeclaration(
   }
 
   const r = ctx.result.apiRoutes.find(rt => rt.id === parentNode);
+  if (r?.endpoints.some(e => e.method === method && e.name === name)) {
+    ctx.result.diagnostics.push({
+      line: ctx.getLine(node.from),
+      message: `Duplicate endpoint "${method} ${name}" in "${r.path}"`,
+      severity: 'error',
+    });
+  }
   if (r) {
     const ep: ApiEndpoint = {method, name, requestType, responseType};
     r.endpoints.push(ep);

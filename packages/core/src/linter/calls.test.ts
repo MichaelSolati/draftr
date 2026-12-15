@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
 
+import {parseOutline} from '../parser';
 import type {ArchitectureProject} from '../types';
 import {checkInvocationTargets} from './calls';
 import {createEntityContext} from './context';
@@ -133,12 +134,14 @@ describe('checkInvocationTargets', () => {
                 },
                 {
                   targetClass: 'sendReceipt',
-                  targetMethod: 'send',
+                  targetMethod: '',
+                  targetKind: 'function',
                   verb: 'call',
                 },
                 {
                   targetClass: '/api/v1/orders',
-                  targetMethod: 'post',
+                  targetMethod: 'POST /api/v1/orders',
+                  targetKind: 'endpoint',
                   verb: 'call',
                 },
                 {
@@ -154,7 +157,14 @@ describe('checkInvocationTargets', () => {
           name: 'PaymentGateway',
           kind: 'class',
           properties: [],
-          methods: [],
+          methods: [
+            {
+              name: 'charge',
+              returnType: 'void',
+              visibility: 'public',
+              parameters: [],
+            },
+          ],
         },
       ],
       tables: [{id: 'tbl-orders', name: 'OrdersTable', columns: []}],
@@ -177,7 +187,13 @@ describe('checkInvocationTargets', () => {
           returnType: 'void',
         },
       ],
-      apiRoutes: [{id: 'route-orders', path: '/api/v1/orders', endpoints: []}],
+      apiRoutes: [
+        {
+          id: 'route-orders',
+          path: '/api/v1/orders',
+          endpoints: [{method: 'POST', name: '/api/v1/orders'}],
+        },
+      ],
       connections: [],
       createdAt: 0,
       updatedAt: 0,
@@ -221,5 +237,102 @@ describe('checkInvocationTargets', () => {
     const issues = checkInvocationTargets(project, ctx);
 
     expect(issues).toEqual([]);
+  });
+});
+
+describe('checkInvocationTargets on parsed specs', () => {
+  const check = (text: string) => {
+    const project = {
+      ...parseOutline(text),
+      id: 'p',
+      name: 'p',
+      rawOutlineText: text,
+      createdAt: 0,
+      updatedAt: 0,
+    } as ArchitectureProject;
+    return checkInvocationTargets(project, createEntityContext(project)).map(
+      i => i.description
+    );
+  };
+
+  it('accepts valid method, function, and endpoint calls', () => {
+    expect(
+      check(`
+function helper(): void
+
+api Orders
+  POST /orders(item: Item): Order
+
+class R
+  save(): void
+
+class S
+  own(): void
+  run(): void
+    call own
+    call R.save
+    call ::helper
+
+ui Cart
+  call Orders POST /orders
+`)
+    ).toEqual([]);
+  });
+
+  it('reports a method the class does not have', () => {
+    expect(
+      check(
+        'class R\n  save(): void\n\nclass S\n  run(): void\n    call R.nope\n    call missing\n'
+      )
+    ).toEqual([
+      '"S.run()" calls "R.nope", but "R" has no method "nope"',
+      '"S.run()" calls "S.missing", but "S" has no method "missing"',
+    ]);
+  });
+
+  it('reports a function name used as a class', () => {
+    expect(
+      check(
+        'function helper(): void\n\nclass S\n  run(): void\n    call helper.run\n'
+      )
+    ).toEqual(['"S.run()" calls no class named "helper"']);
+  });
+
+  it('reports a missing function or endpoint', () => {
+    expect(
+      check(
+        'api Orders\n  POST /orders(): Order\n\nclass S\n  run(): void\n    call ::nope\n    call Orders GET /orders\n'
+      )
+    ).toEqual([
+      '"S.run()" calls no function named "nope"',
+      '"S.run()" calls no endpoint "GET /orders" on "Orders"',
+    ]);
+  });
+
+  it('points an API called like a class at the endpoint form', () => {
+    expect(
+      check(
+        'api Orders\n  POST /orders(): Order\n\nui Cart\n  call Orders.create\n'
+      )
+    ).toEqual([
+      '"Cart" calls no class named "Orders"; call an API endpoint with "Orders VERB /path"',
+    ]);
+  });
+
+  it('checks event and endpoint handlers', () => {
+    expect(
+      check(
+        'class M\n  send(): void\n\nevent Ping(string)\n  call M.nope\n  call ::gone\n'
+      )
+    ).toEqual([
+      '"Ping" calls "M.nope", but "M" has no method "nope"',
+      '"Ping" calls no function named "gone"',
+    ]);
+  });
+
+  it('reports a repeated call once', () => {
+    expect(
+      check('class S\n  run(): void\n    call R.x\n    call R.x\n')
+    ).toHaveLength(1);
   });
 });

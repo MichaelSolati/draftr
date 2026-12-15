@@ -89,3 +89,20 @@ api /data
     ]);
   });
 });
+
+describe('duplicate endpoints', () => {
+  it('errors on the same verb and path twice in one api', () => {
+    const result = parseOutline('api /orders\n  GET /list\n  GET /list\n');
+    expect(result.diagnostics).toEqual([
+      expect.objectContaining({
+        severity: 'error',
+        message: 'Duplicate endpoint "GET /list" in "/orders"',
+      }),
+    ]);
+  });
+
+  it('allows different verbs on the same path', () => {
+    const result = parseOutline('api /orders\n  GET /list\n  POST /list\n');
+    expect(result.diagnostics).toEqual([]);
+  });
+});

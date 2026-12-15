@@ -29,3 +29,4 @@ class OrderService extends BaseService implements PaymentGateway
 
 ## Supported Level 3 verbs
 - Classes can invoke the following verbs: `call`, `query`, `mutate`, `emit`, `dispatch`.
+- A bare `call x` in a method calls method `x` of the same class. Use `call Class.x` for another class and `call ::x` for a function.
