@@ -34,17 +34,31 @@ export function exportToMermaidClassDiagram(
     lines.push('    }');
   }
 
+  for (const fn of project.functions ?? []) {
+    const vis = formatVisibility(fn.visibility);
+    const paramStr = fn.parameters.map(p => `${p.type} ${p.name}`).join(', ');
+    lines.push(
+      `    class ${fn.name} {`,
+      '        <<function>>',
+      `        ${vis}${fn.name}(${paramStr}) ${fn.returnType}`,
+      '    }'
+    );
+  }
+
   // Relations
   for (const conn of project.connections) {
     if (
       (conn.type === 'invokes' || conn.type === 'call') &&
       conn.sourceMember &&
-      conn.targetMember
+      (conn.targetMember || conn.targetId.startsWith('func-'))
     ) {
       const sourceName = conn.sourceId.replace(/^(entity-|api-|func-)/, '');
       const targetName = conn.targetId.replace(/^(entity-|func-)/, '');
+      const target = conn.targetMember ?? targetName;
+      // An endpoint ("POST /orders") is not a method, so it takes no parentheses.
+      const targetLabel = target.includes(' ') ? target : `${target}()`;
       lines.push(
-        `    ${sourceName} ..> ${targetName} : "${conn.sourceMember}() -> ${conn.targetMember}()"`
+        `    ${sourceName} ..> ${targetName} : "${conn.sourceMember}() -> ${targetLabel}"`
       );
     } else if (conn.type === 'binds') {
       const sourceName = conn.sourceId.replace(/^ui-/, 'UI_');
@@ -138,6 +152,14 @@ export function exportToMermaidFlowchart(project: ArchitectureProject): string {
     lines.push('    subgraph Services ["Logic Entities"]');
     for (const cls of project.classes) {
       lines.push(`        ${cls.id}["${cls.name} (${cls.kind})"]`);
+    }
+    lines.push('    end');
+  }
+
+  if (project.functions && project.functions.length > 0) {
+    lines.push('    subgraph Functions ["Standalone Functions"]');
+    for (const fn of project.functions) {
+      lines.push(`        ${fn.id}["${fn.name}() (function)"]`);
     }
     lines.push('    end');
   }

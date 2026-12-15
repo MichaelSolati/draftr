@@ -368,3 +368,42 @@ event UserCreated
     });
   });
 });
+
+describe('Mermaid Exporter with standalone functions', () => {
+  const project = (() => {
+    const parsed = parseOutline(`
+class Svc
+  run(): void
+    call ::Tool
+
+function helper(n: number): string
+  call Svc.run
+
+function Tool(): void
+`);
+    return {
+      id: 'p',
+      name: 'p',
+      rawOutlineText: '',
+      ...parsed,
+      createdAt: 0,
+      updatedAt: 0,
+    } as ArchitectureProject;
+  })();
+
+  it('declares functions in the class diagram', () => {
+    const out = exportToMermaidClassDiagram(project);
+    expect(out).toContain(
+      'class helper {\n        <<function>>\n        +helper(number n) string\n    }'
+    );
+    expect(out).toContain('helper ..> Svc : "helper() -> run()"');
+    expect(out).toContain('Svc ..> Tool : "run() -> Tool()"');
+  });
+
+  it('declares functions in the flowchart', () => {
+    const out = exportToMermaidFlowchart(project);
+    expect(out).toContain('subgraph Functions ["Standalone Functions"]');
+    expect(out).toContain('func-helper["helper() (function)"]');
+    expect(out).toContain('func-helper -->|"helper -> run"| entity-Svc');
+  });
+});
