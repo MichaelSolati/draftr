@@ -179,4 +179,46 @@ describe('autocomplete', () => {
       expect(items.some(i => i.label === 'class')).toBe(true);
     });
   });
+
+  describe('function and endpoint calls', () => {
+    const project = {
+      ...mockProject,
+      functions: [
+        {
+          id: 'func-helper',
+          name: 'helper',
+          visibility: 'public' as const,
+          parameters: [],
+          returnType: 'string',
+        },
+      ],
+      apiRoutes: [
+        {
+          id: 'api-Orders',
+          path: 'Orders',
+          endpoints: [{method: 'POST' as const, name: '/orders'}],
+        },
+      ],
+    };
+
+    it('offers functions after "::"', () => {
+      const text = 'class A\n  run(): void\n    call ::he';
+      const info = getActiveTokenInfo(text, text.length);
+      expect(info.prefix).toBe('::he');
+      expect(info.isAfterArrowOrCall).toBe(true);
+      expect(
+        getAutocompleteSuggestions(info, project).map(s => s.insertText)
+      ).toEqual(['::helper']);
+    });
+
+    it('offers functions and endpoints after a call verb', () => {
+      const text = 'ui V\n  call ';
+      const info = getActiveTokenInfo(text, text.length);
+      const inserts = getAutocompleteSuggestions(info, project).map(
+        s => s.insertText
+      );
+      expect(inserts).toContain('::helper');
+      expect(inserts).toContain('Orders POST /orders');
+    });
+  });
 });

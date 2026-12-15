@@ -73,6 +73,8 @@ const ACTION_OR_CALL_NODE_NAMES = new Set([
   'ActionDeclaration',
   'ActionVerb',
   'InvocationTarget',
+  'FunctionTarget',
+  'EndpointTarget',
   'BindsDeclaration',
 ]);
 
@@ -157,7 +159,7 @@ export function getActiveTokenInfo(
     }
   }
 
-  const match = line.match(/([-+#A-Za-z0-9_$.]+)$/);
+  const match = line.match(/(::[A-Za-z0-9_]*|[-+#A-Za-z0-9_$.]+)$/);
   const prefix = match ? match[1] : '';
 
   const isSubBullet =
@@ -237,7 +239,46 @@ export function getAutocompleteSuggestions(
     return suggestions;
   }
 
+  if (isAfterArrowOrCall && prefix.startsWith('::')) {
+    const fnQuery = prefix.slice(2).toLowerCase();
+    project?.functions?.forEach(fn => {
+      if (!fnQuery || fn.name.toLowerCase().includes(fnQuery)) {
+        suggestions.push({
+          label: `::${fn.name}`,
+          kind: 'method',
+          insertText: `::${fn.name}`,
+          detail: `Call ${fn.name}(): ${fn.returnType}`,
+        });
+      }
+    });
+    return suggestions.slice(0, 8);
+  }
+
   if (isAfterArrowOrCall) {
+    project?.functions?.forEach(fn => {
+      const label = `::${fn.name}`;
+      if (!query || label.toLowerCase().includes(query)) {
+        suggestions.push({
+          label,
+          kind: 'method',
+          insertText: label,
+          detail: `Call ${fn.name}(): ${fn.returnType}`,
+        });
+      }
+    });
+    project?.apiRoutes?.forEach(route => {
+      route.endpoints.forEach(ep => {
+        const call = `${route.path} ${ep.method} ${ep.name}`;
+        if (!query || call.toLowerCase().includes(query)) {
+          suggestions.push({
+            label: call,
+            kind: 'method',
+            insertText: call,
+            detail: `Call ${ep.method} ${ep.name}`,
+          });
+        }
+      });
+    });
     project?.classes.forEach(cls => {
       if (!query || cls.name.toLowerCase().includes(query)) {
         suggestions.push({

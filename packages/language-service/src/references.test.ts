@@ -112,4 +112,19 @@ db OrdersTable
       expect(extractEntityRawSnippet(outline, 'NonExistent')).toBeNull();
     });
   });
+
+  it('extracts function and endpoint calls', () => {
+    const items = extractReferencedItems(
+      'class A\n  run(): void\n    call ::helper\n    call Orders POST /orders\n'
+    );
+    expect(items).toEqual([
+      {id: 'ref-::helper', name: 'helper', kind: 'function'},
+      {
+        id: 'ref-Orders POST /orders',
+        name: 'Orders',
+        member: 'POST /orders',
+        kind: 'api',
+      },
+    ]);
+  });
 });

@@ -56,4 +56,11 @@ api /v1/orders
     expect(emittedTypes.has(6)).toBe(true);
     expect(emittedTypes.has(7)).toBe(true);
   });
+
+  it('classifies function and endpoint targets like other targets', () => {
+    const code =
+      'class A\n  run(): void\n    call ::helper\n    call Orders POST /orders\n';
+    const targets = getSemanticTokens(code).filter(t => t.tokenType === 3);
+    expect(targets.map(t => t.line)).toEqual([2, 3]);
+  });
 });

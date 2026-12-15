@@ -27,7 +27,15 @@ export interface ReferencedItem {
   id: string;
   name: string;
   member?: string;
-  kind: 'class' | 'table' | 'api' | 'event' | 'ui' | 'state' | 'type';
+  kind:
+    | 'class'
+    | 'table'
+    | 'api'
+    | 'event'
+    | 'ui'
+    | 'state'
+    | 'type'
+    | 'function';
 }
 
 export interface SemanticToken {

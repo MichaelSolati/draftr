@@ -58,6 +58,8 @@ const TOKEN_TYPE_MAP: Record<string, number> = {
   index: 2,
   default: 2,
   InvocationTarget: 3,
+  FunctionTarget: 3,
+  EndpointTarget: 3,
   Type: 4,
   RoutePath: 7,
   String: 7,

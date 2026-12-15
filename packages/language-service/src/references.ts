@@ -46,6 +46,22 @@ export function extractReferencedItems(
       }
     }
 
+    if (node.name === 'FunctionTarget') {
+      const name = snippet.slice(node.from, node.to).replace(/^::\s*/, '');
+      itemsMap.set(`::${name}`, {id: `ref-::${name}`, name, kind: 'function'});
+    }
+
+    if (node.name === 'EndpointTarget') {
+      const [name, ...rest] = snippet.slice(node.from, node.to).split(/\s+/);
+      const member = rest.join(' ');
+      itemsMap.set(`${name} ${member}`, {
+        id: `ref-${name} ${member}`,
+        name,
+        member,
+        kind: 'api',
+      });
+    }
+
     if (node.name === 'BindsDeclaration') {
       let n = node.node.firstChild;
       while (n) {
