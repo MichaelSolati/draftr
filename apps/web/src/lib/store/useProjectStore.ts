@@ -32,6 +32,28 @@ function scheduleAutosave(project: ArchitectureProject) {
   }, 400);
 }
 
+/**
+ * Returns the target a `call` line names for a wire dropped on `targetEntity`:
+ * `::name` for a function, `Class.member` for a class (`()` is added for a
+ * method). Returns `undefined` when no valid call exists, such as a class wire
+ * with no member.
+ */
+function wireCallTarget(
+  project: ArchitectureProject,
+  targetEntity: string,
+  targetMember: string | null
+): string | undefined {
+  const cls = project.classes.find(c => c.name === targetEntity);
+  if (cls) {
+    if (!targetMember) return undefined;
+    const isMethod = cls.methods?.some(m => m.name === targetMember);
+    return `${targetEntity}.${targetMember}${isMethod ? '()' : ''}`;
+  }
+  return project.functions?.some(f => f.name === targetEntity)
+    ? `::${targetEntity}`
+    : undefined;
+}
+
 function assembleProject(
   base: ArchitectureProject,
   text: string,
@@ -67,6 +89,11 @@ function assembleProject(
     position: nodePositions[st.id] || st.position,
   }));
 
+  const updatedFunctions = parsed.functions?.map(fn => ({
+    ...fn,
+    position: nodePositions[fn.id] || fn.position,
+  }));
+
   const project: ArchitectureProject = {
     ...base,
     rawOutlineText: text,
@@ -76,6 +103,7 @@ function assembleProject(
     apiRoutes: updatedApis,
     events: updatedEvents,
     states: updatedStates,
+    functions: updatedFunctions,
     connections: parsed.connections,
     nodePositions,
     updatedAt: Date.now(),
@@ -140,6 +168,7 @@ const initialProject: ArchitectureProject = {
   apiRoutes: initialParsed.apiRoutes,
   events: initialParsed.events,
   states: initialParsed.states,
+  functions: initialParsed.functions,
   connections: initialParsed.connections,
   nodePositions: {},
   updatedAt: Date.now(),
@@ -348,16 +377,12 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
           cleanMethodLine = methodLine.slice(0, callsIndex).trimEnd();
         }
 
-        const targetClassSpec = currentProject.classes.find(
-          c => c.name === targetEntity
+        const callTarget = wireCallTarget(
+          currentProject,
+          targetEntity,
+          targetMember
         );
-        const isMethod =
-          targetMember &&
-          targetClassSpec?.methods?.some(m => m.name === targetMember);
-        const targetMemberSuffix = targetMember
-          ? `.${targetMember}${isMethod ? '()' : ''}`
-          : '';
-        const callTarget = `${targetEntity}${targetMemberSuffix}`;
+        if (!callTarget) return;
         const callLine = `${callIndent}call ${callTarget}`;
 
         let insertAt = methodIdx + 1;
@@ -392,41 +417,35 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
     }
 
     // Case 2: Node-level wire
-    let insideSource = false;
-    let insertIndex = -1;
-    let isUI = false;
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const trimmed = line.trim();
-      const entityMatch = trimmed.match(
-        /^(class|ui|interface|type)\s+([A-Za-z0-9_$]+)/
+    const start = lines.findIndex(l => {
+      const m = l.match(
+        /^(?:class|ui|interface|type|function)\s+([A-Za-z0-9_$]+)/
       );
-      if (entityMatch) {
-        if (insideSource && insertIndex === -1) {
-          insertIndex = i;
-        }
-        if (entityMatch[2] === sourceEntity) {
-          insideSource = true;
-          isUI = entityMatch[1] === 'ui';
-        } else {
-          insideSource = false;
-        }
+      return m?.[1] === sourceEntity;
+    });
+    let insertIndex = -1;
+    if (start !== -1) {
+      let end = start + 1;
+      while (
+        end < lines.length &&
+        (!lines[end].trim() || /^\s/.test(lines[end]))
+      ) {
+        end++;
       }
-    }
-
-    if (insideSource && insertIndex === -1) {
-      insertIndex = lines.length;
+      while (end - 1 > start && !lines[end - 1].trim()) end--;
+      insertIndex = end;
     }
 
     if (insertIndex !== -1) {
-      const prevLine = lines[insertIndex - 1] || '';
-      const prevIndentMatch = prevLine.match(/^(\s+)/);
-      const level2Indent = prevIndentMatch ? prevIndentMatch[1] : '  ';
+      const level2Indent = '  ';
 
-      const directive = isUI
-        ? `${level2Indent}call ${targetEntity}`
-        : `${level2Indent}call ${targetEntity}${targetMember ? '.' + targetMember : ''}`;
+      const callTarget = wireCallTarget(
+        currentProject,
+        targetEntity,
+        targetMember
+      );
+      if (!callTarget) return;
+      const directive = `${level2Indent}call ${callTarget}`;
       const alreadyExists = lines
         .slice(0, insertIndex)
         .some(l => l.trim() === directive.trim());

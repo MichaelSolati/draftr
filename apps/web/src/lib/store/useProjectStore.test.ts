@@ -65,22 +65,46 @@ describe('useProjectStore', () => {
     expect(updated.project.rawOutlineText).toContain('call ServiceB.execute()');
   });
 
-  it('connects node-level wire binding from UI to Class', () => {
+  it('connects a UI wire to a class method', () => {
     const store = useProjectStore.getState();
-    store.setText('class ServiceA\n\nui ViewA\n');
-    store.connectWire('ViewA', null, 'ServiceA', null);
+    store.setText('class ServiceA\n  run(): void\n\nui ViewA\n');
+    store.connectWire('ViewA', null, 'ServiceA', 'run');
 
-    const updated = useProjectStore.getState();
-    expect(updated.project.rawOutlineText).toContain('call ServiceA');
+    expect(useProjectStore.getState().project.rawOutlineText).toContain(
+      'call ServiceA.run()'
+    );
   });
 
-  it('connects node-level wire call between classes', () => {
+  it('connects a node-level wire to a function with ::', () => {
+    const store = useProjectStore.getState();
+    store.setText('function helper(): void\n\nclass ServiceA\n');
+    store.connectWire('ServiceA', null, 'helper', null);
+
+    expect(useProjectStore.getState().project.rawOutlineText).toContain(
+      'call ::helper'
+    );
+  });
+
+  it('adds a node-level call inside its own block, before the blank line', () => {
+    const store = useProjectStore.getState();
+    store.setText(
+      'ui ViewA\n  render ViewB\n\napi /x\n  GET /y\n\nclass ServiceA\n  run(): void\n'
+    );
+    store.connectWire('ViewA', null, 'ServiceA', 'run');
+
+    expect(useProjectStore.getState().project.rawOutlineText).toBe(
+      'ui ViewA\n  render ViewB\n  call ServiceA.run()\n\napi /x\n  GET /y\n\nclass ServiceA\n  run(): void\n'
+    );
+  });
+
+  it('writes no call for a wire to a class without a method', () => {
     const store = useProjectStore.getState();
     store.setText('class ServiceA\n\nclass ServiceB\n');
     store.connectWire('ServiceA', null, 'ServiceB', null);
 
-    const updated = useProjectStore.getState();
-    expect(updated.project.rawOutlineText).toContain('call ServiceB');
+    expect(useProjectStore.getState().project.rawOutlineText).not.toContain(
+      'call'
+    );
   });
 
   it('updates node positions and preserves them', () => {
@@ -154,5 +178,12 @@ describe('useProjectStore', () => {
     await store.loadProject('non-existent-proj');
     expect(useProjectStore.getState().isLoading).toBe(false);
     expect(useProjectStore.getState().project.id).toBe('non-existent-proj');
+  });
+
+  it('keeps standalone functions in the project model', () => {
+    useProjectStore.getState().setText('function helper(): void\n');
+    expect(useProjectStore.getState().project.functions?.[0].name).toBe(
+      'helper'
+    );
   });
 });
