@@ -7,9 +7,11 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  Upload,
 } from 'lucide-react';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 
+import {type DraftrFile, readDraftrFile} from '../../lib/files/draftrFile';
 import {EntityInsertMenu} from '../shared/EntityInsertMenu';
 import {CodeEditor} from './CodeEditor';
 
@@ -20,6 +22,8 @@ interface QuickTextEditorProps {
   diagnostics: ParserDiagnostic[];
   entityCount: {classes: number; ui: number; connections: number};
   onInsertSnippet?: (snippet: string) => void;
+  /** Replaces the whole outline with an uploaded .draftr file. */
+  onReplaceFile?: (file: DraftrFile) => void;
   highlightedEntity?: string | null;
   onSelectEntity?: (entityId: string) => void;
   isMinimized?: boolean;
@@ -33,12 +37,29 @@ export const QuickTextEditor: React.FC<QuickTextEditorProps> = ({
   diagnostics,
   entityCount,
   onInsertSnippet,
+  onReplaceFile,
   highlightedEntity,
   isMinimized = false,
   onToggleMinimize,
 }) => {
   const [isInsertOpen, setIsInsertOpen] = useState(false);
   const insertDropdownRef = useRef<HTMLDivElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const handleUpload = async (file: File) => {
+    try {
+      setUploadError(null);
+      const draftr = await readDraftrFile(file);
+      if (confirm(`Replace the current outline with ${file.name}?`)) {
+        onReplaceFile?.(draftr);
+      }
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : 'Failed to read the file.'
+      );
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -61,7 +82,7 @@ export const QuickTextEditor: React.FC<QuickTextEditorProps> = ({
   const highlightedLines = useMemo(() => {
     if (!highlightedEntity) return new Set<number>();
     const cleanId = highlightedEntity.replace(
-      /^(entity-|ui-|table-|api-|event-|state-)/,
+      /^(entity-|func-|ui-|table-|api-|event-|state-)/,
       ''
     );
     const lineIndices = new Set<number>();
@@ -75,7 +96,7 @@ export const QuickTextEditor: React.FC<QuickTextEditorProps> = ({
 
       // Check if this line starts the entity
       const declMatch = trimmed.match(
-        /^(class|type|interface|ui|db|api|event|state)\s+([A-Za-z0-9_$/]+)/
+        /^(class|type|interface|function|ui|db|api|event|state)\s+([A-Za-z0-9_$/]+)/
       );
       if (declMatch) {
         const entityName = declMatch[2];
@@ -136,6 +157,32 @@ export const QuickTextEditor: React.FC<QuickTextEditorProps> = ({
               )}
             </div>
           )}
+
+          {onReplaceFile && (
+            <>
+              <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                title="Replace the outline with a .draftr file"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border border-border bg-background hover:bg-muted text-foreground transition-colors shadow-sm whitespace-nowrap shrink-0"
+              >
+                <Upload className="h-3 w-3 text-primary shrink-0" />
+                <span>Upload</span>
+              </button>
+              <input
+                ref={fileInput}
+                type="file"
+                accept=".draftr"
+                aria-label="Upload a draftr file"
+                className="hidden"
+                onChange={e => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) void handleUpload(file);
+                }}
+              />
+            </>
+          )}
         </div>
         <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
           {diagnostics.length === 0 ? (
@@ -170,6 +217,16 @@ export const QuickTextEditor: React.FC<QuickTextEditorProps> = ({
           )}
         </div>
       </div>
+
+      {uploadError && (
+        <div
+          role="alert"
+          className="flex items-center gap-1.5 border-b border-rose-500/20 bg-rose-500/10 px-3 py-1.5 text-[11px] text-rose-600 dark:text-rose-400"
+        >
+          <AlertCircle className="h-3 w-3 shrink-0" />
+          <span>{uploadError}</span>
+        </div>
+      )}
 
       {/* Unified Code Editor Surface */}
       <div className="flex-1 relative flex flex-col overflow-hidden bg-card">

@@ -1,6 +1,6 @@
 import {ReferencedChips} from '@draftr/canvas';
 import {type ReferencedItem} from '@draftr/language-service';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
 import {ThemeProvider} from '../theme/ThemeProvider';
@@ -100,5 +100,42 @@ describe('Editor components', () => {
 
     fireEvent.click(screen.getByTitle('Minimize Text Editor'));
     expect(onToggleMinimize).toHaveBeenCalled();
+  });
+
+  it('replaces the outline from an uploaded file after confirmation', async () => {
+    const onReplaceFile = vi.fn();
+    const confirmSpy = vi.fn(() => true);
+    vi.stubGlobal('confirm', confirmSpy);
+    render(
+      <ThemeProvider>
+        <QuickTextEditor
+          value="class Old"
+          onChange={vi.fn()}
+          diagnostics={[]}
+          entityCount={{classes: 1, ui: 0, connections: 0}}
+          onReplaceFile={onReplaceFile}
+        />
+      </ThemeProvider>
+    );
+
+    const input = screen.getByLabelText('Upload a draftr file');
+    fireEvent.change(input, {
+      target: {files: [new File(['class New\n'], 'new.draftr')]},
+    });
+    await waitFor(() =>
+      expect(onReplaceFile).toHaveBeenCalledWith({
+        name: 'new',
+        text: 'class New\n',
+      })
+    );
+    expect(confirmSpy).toHaveBeenCalledOnce();
+
+    fireEvent.change(input, {
+      target: {files: [new File(['x'], 'photo.png')]},
+    });
+    await waitFor(() =>
+      expect(screen.getByText('Choose a .draftr file.')).toBeDefined()
+    );
+    vi.unstubAllGlobals();
   });
 });

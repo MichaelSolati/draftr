@@ -132,6 +132,7 @@ export interface ProjectStoreState {
   // Actions
   loadProject: (targetId?: string) => Promise<void>;
   setText: (newText: string) => void;
+  replaceText: (newText: string) => void;
   insertSnippet: (snippet: string) => void;
   updateEntityText: (entityName: string, newSnippet: string) => void;
   connectWire: (
@@ -266,6 +267,17 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
       nodePositions
     );
     set({project, diagnostics, architectureIssues: issues});
+    scheduleAutosave(project);
+  },
+
+  replaceText: (newText: string) => {
+    const {project: currentProject} = get();
+    const {project, diagnostics, issues} = assembleProject(
+      currentProject,
+      newText,
+      {}
+    );
+    set({project, nodePositions: {}, diagnostics, architectureIssues: issues});
     scheduleAutosave(project);
   },
 

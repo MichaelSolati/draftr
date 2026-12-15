@@ -186,4 +186,14 @@ describe('useProjectStore', () => {
       'helper'
     );
   });
+
+  it('replaces the outline and clears saved node positions', () => {
+    const store = useProjectStore.getState();
+    store.setNodePosition('entity-Old', {x: 5, y: 5});
+    store.replaceText('class Fresh\n');
+
+    const updated = useProjectStore.getState();
+    expect(updated.project.classes.map(c => c.name)).toEqual(['Fresh']);
+    expect(updated.nodePositions).toEqual({});
+  });
 });

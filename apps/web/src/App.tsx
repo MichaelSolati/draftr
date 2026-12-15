@@ -14,6 +14,8 @@ import {EntityInsertMenu} from './components/shared/EntityInsertMenu';
 import {ErrorBoundary} from './components/shared/ErrorBoundary';
 import {ThemeProvider, useTheme} from './components/theme/ThemeProvider';
 import {ProjectModal} from './components/workspace/ProjectModal';
+import {type DraftrFile, readDraftrFile} from './lib/files/draftrFile';
+import {useFileDrop} from './lib/files/useFileDrop';
 import {saveProject} from './lib/storage/db';
 import {useProjectStore} from './lib/store/useProjectStore';
 
@@ -32,6 +34,7 @@ export const AppContent: React.FC = () => {
     selectedEntityId,
     loadProject,
     setText,
+    replaceText,
     insertSnippet,
     updateEntityText,
     connectWire,
@@ -116,7 +119,7 @@ export const AppContent: React.FC = () => {
   );
 
   const handleCreateProject = useCallback(
-    async (name: string) => {
+    async (name: string, outline = STARTER_OUTLINE) => {
       const id =
         typeof crypto !== 'undefined' && crypto.randomUUID
           ? crypto.randomUUID()
@@ -124,7 +127,7 @@ export const AppContent: React.FC = () => {
       const newProj: ArchitectureProject = {
         id,
         name,
-        rawOutlineText: STARTER_OUTLINE,
+        rawOutlineText: outline,
         classes: [],
         uiComponents: [],
         tables: [],
@@ -148,6 +151,27 @@ export const AppContent: React.FC = () => {
     [loadProject, setSelectedEntityId, setIsProjectOpen]
   );
 
+  const handleReplaceProject = useCallback(
+    (file: DraftrFile) => {
+      replaceText(file.text);
+      setSelectedEntityId(null);
+      setFitViewTrigger(prev => prev + 1);
+    },
+    [replaceText, setSelectedEntityId]
+  );
+
+  const [dropError, setDropError] = useState<string | null>(null);
+  const {isDragging, dropProps} = useFileDrop(file => {
+    setDropError(null);
+    readDraftrFile(file)
+      .then(({name, text}) => handleCreateProject(name, text))
+      .catch(err =>
+        setDropError(
+          err instanceof Error ? err.message : 'Failed to read the file.'
+        )
+      );
+  });
+
   const combinedDiagnostics = useMemo(() => {
     const diags = [...diagnostics];
     architectureIssues.forEach(issue => {
@@ -161,7 +185,26 @@ export const AppContent: React.FC = () => {
   }, [diagnostics, architectureIssues]);
 
   return (
-    <div className="h-[100dvh] w-screen flex flex-col bg-background text-foreground overflow-hidden">
+    <div
+      {...dropProps}
+      className="h-[100dvh] w-screen flex flex-col bg-background text-foreground overflow-hidden"
+    >
+      {isDragging && (
+        <div className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center bg-background/80 backdrop-blur-sm">
+          <div className="rounded-xl border-2 border-dashed border-primary px-8 py-6 text-sm font-medium">
+            Drop a .draftr file to create a new project
+          </div>
+        </div>
+      )}
+      {dropError && (
+        <div
+          role="alert"
+          onClick={() => setDropError(null)}
+          className="fixed top-14 left-1/2 z-[60] -translate-x-1/2 cursor-pointer rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-600 dark:text-rose-400"
+        >
+          {dropError}
+        </div>
+      )}
       <TopNav
         projectName={project.name}
         onOpenProjectModal={() => setIsProjectOpen(true)}
@@ -241,6 +284,7 @@ export const AppContent: React.FC = () => {
                 project={project}
                 diagnostics={combinedDiagnostics}
                 onInsertSnippet={insertSnippet}
+                onReplaceFile={handleReplaceProject}
                 highlightedEntity={selectedEntityId}
                 onSelectEntity={setSelectedEntityId}
                 isMinimized={isEditorMinimized}
@@ -301,6 +345,7 @@ export const AppContent: React.FC = () => {
         onClose={() => setIsProjectOpen(false)}
         onSelectProject={id => void handleSelectProject(id)}
         onCreateProject={name => void handleCreateProject(name)}
+        onImportProject={file => void handleCreateProject(file.name, file.text)}
       />
 
       <CommandPalette

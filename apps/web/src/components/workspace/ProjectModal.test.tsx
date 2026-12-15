@@ -86,4 +86,54 @@ describe('ProjectModal', () => {
       expect(screen.getByText('Failed to load projects.')).toBeDefined()
     );
   });
+
+  it('imports a dropped or picked file and rejects other file types', async () => {
+    await saveProject(makeProject('p-1', 'Alpha Spec'));
+    const onImportProject = vi.fn();
+
+    render(
+      <ProjectModal
+        isOpen={true}
+        activeProjectId="p-1"
+        onClose={vi.fn()}
+        onSelectProject={vi.fn()}
+        onCreateProject={vi.fn()}
+        onImportProject={onImportProject}
+      />
+    );
+    await waitFor(() => expect(screen.getByText('Alpha Spec')).toBeDefined());
+
+    const dropZone = screen.getByText(/drop a .draftr file here/)
+      .parentElement as HTMLElement;
+    fireEvent.drop(dropZone, {
+      dataTransfer: {
+        types: ['Files'],
+        files: [new File(['class Dropped\n'], 'dropped.draftr')],
+      },
+    });
+    await waitFor(() =>
+      expect(onImportProject).toHaveBeenCalledWith({
+        name: 'dropped',
+        text: 'class Dropped\n',
+      })
+    );
+
+    const input = screen.getByLabelText('Choose a draftr file');
+    fireEvent.change(input, {
+      target: {files: [new File(['class Next\n'], 'next.draftr')]},
+    });
+    await waitFor(() =>
+      expect(onImportProject).toHaveBeenLastCalledWith({
+        name: 'next',
+        text: 'class Next\n',
+      })
+    );
+
+    fireEvent.change(input, {
+      target: {files: [new File(['x'], 'photo.png')]},
+    });
+    await waitFor(() =>
+      expect(screen.getByText('Choose a .draftr file.')).toBeDefined()
+    );
+  });
 });

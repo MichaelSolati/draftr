@@ -1,6 +1,15 @@
-import {AlertCircle, Check, FolderGit2, Plus, Trash2} from 'lucide-react';
-import React, {useCallback, useEffect, useState} from 'react';
+import {
+  AlertCircle,
+  Check,
+  FolderGit2,
+  Plus,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 
+import {type DraftrFile, readDraftrFile} from '../../lib/files/draftrFile';
+import {useFileDrop} from '../../lib/files/useFileDrop';
 import {deleteProject, listProjects} from '../../lib/storage/db';
 import {ModalShell} from '../shared/ModalShell';
 
@@ -10,6 +19,8 @@ export interface ProjectModalProps {
   onClose: () => void;
   onSelectProject: (id: string) => void;
   onCreateProject: (name: string) => void;
+  /** Creates a project from an uploaded or dropped .draftr file. */
+  onImportProject?: (file: DraftrFile) => void;
 }
 
 /** Modal for listing, switching, creating, and deleting IndexedDB-backed projects. */
@@ -19,6 +30,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   onClose,
   onSelectProject,
   onCreateProject,
+  onImportProject,
 }) => {
   const [projects, setProjects] = useState<
     Array<{id: string; name: string; updatedAt: number}>
@@ -26,6 +38,23 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   const [newProjectName, setNewProjectName] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const handleFile = useCallback(
+    async (file: File) => {
+      try {
+        setErrorMessage(null);
+        onImportProject?.(await readDraftrFile(file));
+      } catch (err) {
+        setErrorMessage(
+          err instanceof Error ? err.message : 'Failed to read the file.'
+        );
+      }
+    },
+    [onImportProject]
+  );
+
+  const {isDragging, dropProps} = useFileDrop(file => void handleFile(file));
 
   const loadList = useCallback(async () => {
     try {
@@ -85,42 +114,80 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
           </div>
         )}
 
-        {!isCreating ? (
-          <button
-            type="button"
-            onClick={() => setIsCreating(true)}
-            className="w-full py-2 px-3 border border-dashed border-border hover:border-primary/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground flex items-center justify-center gap-1.5 transition-colors"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Create New Project</span>
-          </button>
-        ) : (
-          <form onSubmit={handleCreate} className="space-y-2">
-            <input
-              type="text"
-              autoFocus
-              value={newProjectName}
-              onChange={e => setNewProjectName(e.target.value)}
-              placeholder="Project Name (e.g. Payment Gateway)"
-              className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs focus:outline-none focus:ring-1 focus:ring-ring"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setIsCreating(false)}
-                className="px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-3 py-1 bg-primary text-primary-foreground rounded-md text-xs font-medium hover:bg-primary/90"
-              >
-                Create
-              </button>
-            </div>
-          </form>
-        )}
+        <div
+          {...dropProps}
+          className={`rounded-lg border border-dashed p-3 space-y-2 transition-colors ${
+            isDragging ? 'border-primary bg-primary/5' : 'border-border'
+          }`}
+        >
+          {!isCreating ? (
+            <>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsCreating(true)}
+                  className="flex-1 py-2 px-3 border border-border hover:border-primary/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Create New Project</span>
+                </button>
+                {onImportProject && (
+                  <button
+                    type="button"
+                    onClick={() => fileInput.current?.click()}
+                    className="flex-1 py-2 px-3 border border-border hover:border-primary/50 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>Upload .draftr</span>
+                  </button>
+                )}
+              </div>
+              {onImportProject && (
+                <div className="text-center text-[11px] text-muted-foreground">
+                  or drop a .draftr file here
+                </div>
+              )}
+            </>
+          ) : (
+            <form onSubmit={handleCreate} className="space-y-2">
+              <input
+                type="text"
+                autoFocus
+                value={newProjectName}
+                onChange={e => setNewProjectName(e.target.value)}
+                placeholder="Project Name (e.g. Payment Gateway)"
+                className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsCreating(false)}
+                  className="px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-3 py-1 bg-primary text-primary-foreground rounded-md text-xs font-medium hover:bg-primary/90"
+                >
+                  Create
+                </button>
+              </div>
+            </form>
+          )}
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".draftr"
+            aria-label="Choose a draftr file"
+            className="hidden"
+            onChange={e => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) void handleFile(file);
+            }}
+          />
+        </div>
 
         <div className="space-y-1.5">
           {projects.map(p => {
