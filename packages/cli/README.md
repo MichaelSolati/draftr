@@ -28,6 +28,7 @@ Pass `-` instead of a file to read the spec from stdin.
 | `draftr check <file>` | Parses and lints a spec. Prints `{ok, diagnostics, architectureIssues}`. |
 | `draftr inspect <file>` | Prints the parsed entities, connections, issues, and Mermaid diagrams. |
 | `draftr export <file> --format <format>` | Prints a diagram. Formats: `mermaid-class`, `mermaid-er`, `mermaid-flow`. |
+| `draftr import <graph.json>` | Converts a [graphify](https://github.com/safishamsi/graphify) graph into a draftr skeleton with source anchors. Options: `-o`, `--community`, `--path`, `--group-by file\|community`, `--include-external`, `--include-inferred`. Types are not in the graph, so fill them in. |
 | `draftr listen` | Opens the draftr web app and prints the spec you send with **Send to Agent**. |
 
 Exit codes: `0` success, `1` the spec has errors or the command failed, `2` invalid usage.

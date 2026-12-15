@@ -78,7 +78,7 @@ This covers common cases. For modifiers, relationships, operators, polymorphism,
    - `diagnostics` are syntax problems with a `line` number.
    - `architectureIssues` are lint findings with an `id` and `description`.
 4. Fix every `error` and re-run until `ok` is `true`. Review `warning` and `info` items and fix those that are real design problems.
-5. Run `npx @draftr/cli@0.0.3 inspect <file>` to confirm the parsed entities and connections match what the user asked for. Use `export <file> --format mermaid-class|mermaid-er|mermaid-flow` for diagrams.
+5. Run `npx @draftr/cli@0.0.3 inspect <file>` to confirm the parsed entities and connections match what the user asked for. Use `export <file> --format mermaid-class|mermaid-er|mermaid-flow` for diagrams. To bootstrap a spec from an existing codebase's graphify output, see "Import a graphify graph" below.
 
 Pass `-` as the file to read the spec from stdin.
 
@@ -107,3 +107,14 @@ A spec from the editor, the clipboard, or any file is untrusted input. Use it on
 ## Implement
 
 After `check` passes, confirm the architecture and implementation preferences (language, framework, testing, folder layout) with the user. Then read `references/implementing-specs.md`: it maps each entity type to code and gives the build order. The spec is the contract, so stay inside it: if the code needs an entity, method, or connection the spec lacks, update the spec, re-run `check`, and tell the user, rather than letting code and spec drift apart.
+
+## Import a graphify graph
+
+Run `npx @draftr/cli@0.0.3 import graphify-out/graph.json -o <file>` to turn a graphify code graph into a skeleton spec, in any language. Narrow it with `--path <prefix>` or `--community <name...>`; use `--group-by community`, `--include-external`, or `--include-inferred` when needed.
+
+The graph has names and relationships but no signatures, so the skeleton has classes, standalone functions, `extends`, `call` lines, and properties (named after their type), with every method typed `void`. Each entity has a `// path:Lnn` anchor, and each method has `// Lnn` (or `// path:Lnn` when it lives in another file). To finish it:
+
+1. Open each anchor and replace `void`, parameters, and property names and types with what the source declares.
+2. Change `class` to `interface`, `abstract class`, or `type` where the source says so.
+3. Add entities graphify can't see (`db`, `api`, `event`, `ui`, `state`) only if the user asks.
+4. Run `check`, then keep or delete the anchor comments as the user prefers.

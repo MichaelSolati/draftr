@@ -65,4 +65,25 @@ describe('draftr CLI', () => {
       run('export', spec('db Users\n  pk id: uuid\n'), '-f', 'png')
     ).rejects.toThrow('Unknown format');
   });
+
+  it('import converts a graphify graph to a draftr spec', async () => {
+    const file = spec(
+      JSON.stringify({
+        nodes: [
+          {
+            id: 'a',
+            label: 'Thing',
+            file_type: 'code',
+            _callable_class: true,
+            community_name: 'c',
+            source_file: 'a.ts',
+          },
+        ],
+        links: [],
+      })
+    );
+    const {out, code} = await run('import', file);
+    expect(out).toContain('class Thing');
+    expect(code).toBe(0);
+  });
 });

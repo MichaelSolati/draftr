@@ -1,4 +1,7 @@
-import {Command, InvalidArgumentError} from 'commander';
+import {writeFileSync} from 'node:fs';
+
+import {type GraphifyImportOptions, graphifyToDraftr} from '@draftr/core';
+import {Command, InvalidArgumentError, Option} from 'commander';
 
 import {DEFAULT_PORT, DEFAULT_URL, listen} from './listen';
 import {analyze, MERMAID_FORMATS, readSpec} from './spec';
@@ -75,6 +78,45 @@ export function buildProgram(): Command {
         `${MERMAID_FORMATS[format as keyof typeof MERMAID_FORMATS](project)}\n`
       );
     });
+
+  program
+    .command('import')
+    .description(
+      'Convert a graphify graph.json into a draftr skeleton: classes, functions, extends, fields, calls, and source anchors. The graph has no types, so members return void.'
+    )
+    .argument('<file>', 'path to graphify graph.json, or - for stdin')
+    .option('-o, --output <file>', 'write the spec to a file instead of stdout')
+    .option('--community <name...>', 'keep only these graphify communities')
+    .option(
+      '--path <prefix>',
+      'keep only entities whose source file starts with this prefix'
+    )
+    .addOption(
+      new Option('--group-by <kind>', 'section the spec by file or community')
+        .choices(['file', 'community'])
+        .default('file')
+    )
+    .option('--include-external', 'list third-party imports as comments')
+    .option(
+      '--include-inferred',
+      'keep semantic nodes and INFERRED links that graphify did not parse'
+    )
+    .action(
+      (
+        file: string,
+        {output, ...options}: {output?: string} & GraphifyImportOptions
+      ) => {
+        const {text, warnings} = graphifyToDraftr(
+          JSON.parse(readSpec(file)),
+          options
+        );
+        for (const warning of warnings) {
+          process.stderr.write(`warning: ${warning}\n`);
+        }
+        if (output) writeFileSync(output, text);
+        else process.stdout.write(text);
+      }
+    );
 
   program
     .command('listen')
