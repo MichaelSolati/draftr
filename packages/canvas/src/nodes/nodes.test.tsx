@@ -3,6 +3,7 @@ import {
   type ArchitectureProject,
   type ClassSpec,
   type EventSpec,
+  type FunctionSpec,
   type StateSpec,
   type TableSpec,
   type UIComponentSpec,
@@ -15,6 +16,7 @@ import {describe, expect, it, vi} from 'vitest';
 import {ApiNode} from './ApiNode';
 import {buildFallbackClassSnippet, ClassNode} from './ClassNode';
 import {EventNode} from './EventNode';
+import {FunctionNode} from './FunctionNode';
 import {StateNode} from './StateNode';
 import {TableNode} from './TableNode';
 import {UINode} from './UINode';
@@ -255,6 +257,34 @@ describe('Custom XYFlow node components', () => {
         </ReactFlowProvider>
       );
       expect(screen.getByText('No payload')).toBeDefined();
+    });
+  });
+
+  describe('FunctionNode', () => {
+    it('renders the signature and handles', () => {
+      const spec: FunctionSpec = {
+        id: 'func-parse',
+        name: 'parse',
+        visibility: 'public',
+        parameters: [{name: 'text', type: 'string'}],
+        returnType: 'Ast',
+      };
+
+      const {container} = renderWithProviders(
+        <FunctionNode
+          {...createNodeProps(
+            spec.id,
+            'functionNode',
+            spec as unknown as Record<string, unknown>
+          )}
+        />
+      );
+
+      expect(screen.getByText('parse')).toBeDefined();
+      expect(screen.getByText('Function')).toBeDefined();
+      expect(container.textContent).toContain('(text: string)');
+      expect(container.textContent).toContain(': Ast');
+      expect(container.querySelectorAll('.react-flow__handle').length).toBe(2);
     });
   });
 

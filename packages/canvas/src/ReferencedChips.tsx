@@ -6,6 +6,7 @@ import {
   Globe,
   Layers,
   Layout,
+  SquareFunction,
   Zap,
 } from 'lucide-react';
 import React from 'react';
@@ -59,6 +60,13 @@ export const ReferencedChips: React.FC<ReferencedChipsProps> = ({
           color:
             'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20 hover:bg-cyan-500/20',
           prefix: 'state-',
+        };
+      case 'function':
+        return {
+          icon: <SquareFunction className="h-3 w-3 text-indigo-500" />,
+          color:
+            'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20 hover:bg-indigo-500/20',
+          prefix: 'func-',
         };
       case 'class':
       default:

@@ -7,6 +7,7 @@ import {
   ALL_DOMAINS,
   buildCanvasEdges,
   buildCanvasNodes,
+  filterNodesByQuery,
   getEdgeVisualStyle,
   resolveMemberHandle,
 } from './canvasHelpers';
@@ -209,6 +210,46 @@ describe('canvasHelpers', () => {
     expect(ALL_DOMAINS).toHaveLength(6);
   });
 
+  it('builds function nodes under the logic domain and keeps their edges', () => {
+    const project: ArchitectureProject = {
+      ...sampleProject,
+      functions: [
+        {
+          id: 'func-helper',
+          name: 'helper',
+          visibility: 'public',
+          parameters: [],
+          returnType: 'void',
+        },
+      ],
+      connections: [
+        {
+          id: 'edge-func-helper',
+          sourceId: 'func-helper',
+          sourceMember: 'helper',
+          targetId: 'entity-AuthService',
+          targetMember: 'login',
+          type: 'invokes',
+        },
+      ],
+    };
+    const logic = buildCanvasNodes(project, {
+      isDomainVisible: d => d === 'logic',
+    });
+    const fn = logic.find(n => n.id === 'func-helper');
+    expect(fn?.type).toBe('functionNode');
+    expect(
+      buildCanvasNodes(project, {isDomainVisible: d => d === 'ui'}).some(
+        n => n.id === 'func-helper'
+      )
+    ).toBe(false);
+
+    const edges = buildCanvasEdges(project, new Set(logic.map(n => n.id)));
+    expect(edges).toHaveLength(1);
+    expect(edges[0].sourceHandle).toBeUndefined();
+    expect(edges[0].targetHandle).toBe('login');
+  });
+
   it('deduplicates duplicate entity and edge IDs, keeping first occurrence', () => {
     const duplicateProject: ArchitectureProject = {
       ...sampleProject,
@@ -316,6 +357,40 @@ describe('canvasHelpers', () => {
     );
     expect(edges).toHaveLength(2);
     expect(edges.every(e => e.label === 'renders')).toBe(true);
+  });
+});
+
+describe('filterNodesByQuery', () => {
+  const nodes = buildCanvasNodes(sampleProject, {isDomainVisible: () => true});
+
+  it('returns every node for a blank query', () => {
+    expect(filterNodesByQuery(nodes, '  ')).toHaveLength(nodes.length);
+  });
+
+  it('matches entity names and member names, ignoring case', () => {
+    const byName = filterNodesByQuery(nodes, 'AUTHSERVICE');
+    expect(byName.map(n => n.id)).toContain('entity-AuthService');
+    expect(byName.length).toBeLessThan(nodes.length);
+    expect(filterNodesByQuery(nodes, 'login').map(n => n.id)).toContain(
+      'entity-AuthService'
+    );
+    expect(filterNodesByQuery(nodes, 'zzz-no-match')).toEqual([]);
+  });
+
+  it('keeps child nodes of a match and the parent nodes of a matching child', () => {
+    const tree = [
+      {id: 'p', position: {x: 0, y: 0}, data: {name: 'Parent'}},
+      {id: 'c', parentId: 'p', position: {x: 0, y: 0}, data: {name: 'Child'}},
+      {id: 'o', position: {x: 0, y: 0}, data: {name: 'Other'}},
+    ];
+    expect(filterNodesByQuery(tree, 'parent').map(n => n.id)).toEqual([
+      'p',
+      'c',
+    ]);
+    expect(filterNodesByQuery(tree, 'child').map(n => n.id)).toEqual([
+      'p',
+      'c',
+    ]);
   });
 });
 
@@ -438,5 +513,20 @@ describe('ArchitectureCanvas', () => {
     fireEvent.click(screen.getByText('State Slice'));
     expect(onInsertSnippet).toHaveBeenCalledWith('\nstate State_1234\n');
     expect(screen.queryByText('Insert Entity')).toBeNull();
+  });
+
+  it('filters the canvas with the search box and clears it', () => {
+    render(
+      <div style={{width: 800, height: 600}}>
+        <ArchitectureCanvas project={sampleProject} />
+      </div>
+    );
+    const box = screen.getByRole('textbox', {name: 'Search entities'});
+    fireEvent.change(box, {target: {value: 'zzz-no-match'}});
+    expect(screen.getByText(/No entities match/)).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', {name: 'Clear search'}));
+    expect(screen.queryByText(/No entities match/)).toBeNull();
+    expect((box as HTMLInputElement).value).toBe('');
   });
 });

@@ -15,14 +15,27 @@ import {
   useNodesState,
   useReactFlow,
 } from '@xyflow/react';
-import {Focus, Maximize2, Sparkles} from 'lucide-react';
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {Focus, Maximize2, Search, Sparkles, X} from 'lucide-react';
+import React, {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
-import {ALL_DOMAINS, buildCanvasEdges, buildCanvasNodes} from './canvasHelpers';
+import {
+  ALL_DOMAINS,
+  buildCanvasEdges,
+  buildCanvasNodes,
+  filterNodesByQuery,
+} from './canvasHelpers';
 import {computeAutoLayout, type LayoutDirection} from './layout';
 import {ApiNode} from './nodes/ApiNode';
 import {ClassNode, type InlineClassEditorProps} from './nodes/ClassNode';
 import {EventNode} from './nodes/EventNode';
+import {FunctionNode} from './nodes/FunctionNode';
 import {StateNode} from './nodes/StateNode';
 import {TableNode} from './nodes/TableNode';
 import {UINode} from './nodes/UINode';
@@ -36,6 +49,7 @@ const nodeTypes = {
   apiNode: ApiNode,
   eventNode: EventNode,
   stateNode: StateNode,
+  functionNode: FunctionNode,
 };
 
 const DOMAIN_FILTERS: ReadonlyArray<{key: DomainType | 'all'; label: string}> =
@@ -55,6 +69,7 @@ const MINIMAP_COLORS: Record<string, string> = {
   apiNode: '#fbbf24',
   eventNode: '#a78bfa',
   stateNode: '#22d3ee',
+  functionNode: '#818cf8',
 };
 
 export interface ArchitectureCanvasProps {
@@ -107,6 +122,7 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
     () => new Set<DomainType>(ALL_DOMAINS)
   );
   const [isAllSelected, setIsAllSelected] = useState(true);
+  const [query, setQuery] = useState('');
   const [layoutDirection, setLayoutDirection] = useState<LayoutDirection>('TB');
   const [localPositions, setLocalPositions] = useState<
     Record<string, {x: number; y: number}>
@@ -167,7 +183,9 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
     };
   }, [defaultAutoPositions, localPositions]);
 
-  const computedNodes = useMemo(
+  // Typing only re-filters these nodes. Rebuilding them would hand every node
+  // new data and re-render the whole canvas on each keystroke.
+  const builtNodes = useMemo(
     () =>
       buildCanvasNodes(project, {
         isDomainVisible,
@@ -188,6 +206,12 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
     ]
   );
 
+  const deferredQuery = useDeferredValue(query);
+  const computedNodes = useMemo(
+    () => filterNodesByQuery(builtNodes, deferredQuery),
+    [builtNodes, deferredQuery]
+  );
+
   const computedEdges = useMemo(() => {
     const visibleNodeIds = new Set(computedNodes.map(n => n.id));
     return buildCanvasEdges(project, visibleNodeIds);
@@ -199,6 +223,18 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
   useEffect(() => {
     setNodes(computedNodes);
   }, [computedNodes, setNodes]);
+
+  // Matches can sit far from the current view, so re-fit after the filter applies.
+  const lastFitQuery = useRef(deferredQuery);
+  useEffect(() => {
+    if (lastFitQuery.current === deferredQuery) return;
+    lastFitQuery.current = deferredQuery;
+    const timer = setTimeout(
+      () => fitView({padding: 0.2, maxZoom: 1.1, duration: 300}),
+      50
+    );
+    return () => clearTimeout(timer);
+  }, [deferredQuery, fitView]);
 
   useEffect(() => {
     setEdges(computedEdges);
@@ -213,11 +249,11 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
 
       if (sourceNode && targetNode) {
         const sourceName = sourceNode.id.replace(
-          /^(entity-|ui-|table-|api-|event-|state-)/,
+          /^(entity-|func-|ui-|table-|api-|event-|state-)/,
           ''
         );
         const targetName = targetNode.id.replace(
-          /^(entity-|ui-|table-|api-|event-|state-)/,
+          /^(entity-|func-|ui-|table-|api-|event-|state-)/,
           ''
         );
         onConnectWire(
@@ -270,17 +306,42 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
   const handleAutoLayout = useCallback(
     (direction: LayoutDirection = layoutDirection) => {
       const measuredById = new Map(nodes.map(n => [n.id, n.measured]));
+      const filtering = deferredQuery.trim() !== '';
+      const visibleIds = new Set(nodes.map(n => n.id));
       const allNodes = buildCanvasNodes(project, {
         isDomainVisible: () => true,
-      }).map(n => ({
-        ...n,
-        measured: measuredById.get(n.id),
-      }));
+      })
+        .filter(n => !filtering || visibleIds.has(n.id))
+        .map(n => ({...n, measured: measuredById.get(n.id)}));
       const allEdges = buildCanvasEdges(
         project,
         new Set(allNodes.map(n => n.id))
       );
-      const layouted = computeAutoLayout(allNodes, allEdges, {direction});
+      let layouted = computeAutoLayout(allNodes, allEdges, {direction});
+      if (filtering) {
+        // Lay out only what the filter shows, anchored where it already sits.
+        const topLeft = (positions: Record<string, {x: number; y: number}>) => {
+          const points = allNodes
+            .filter(n => !n.parentId && positions[n.id])
+            .map(n => positions[n.id]);
+          return {
+            x: Math.min(...points.map(p => p.x)),
+            y: Math.min(...points.map(p => p.y)),
+          };
+        };
+        const current = Object.fromEntries(
+          builtNodes.map(n => [n.id, n.position])
+        );
+        const from = topLeft(layouted);
+        const to = topLeft(current);
+        const moved = Object.fromEntries(
+          Object.entries(layouted).map(([id, p]) => [
+            id,
+            {x: p.x - from.x + to.x, y: p.y - from.y + to.y},
+          ])
+        );
+        layouted = {...current, ...moved};
+      }
       if (onAutoLayout) {
         onAutoLayout(layouted);
       } else {
@@ -290,7 +351,15 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
         fitView({padding: 0.2, duration: 600});
       }, 50);
     },
-    [nodes, project, layoutDirection, onAutoLayout, fitView]
+    [
+      nodes,
+      builtNodes,
+      deferredQuery,
+      project,
+      layoutDirection,
+      onAutoLayout,
+      fitView,
+    ]
   );
 
   const handleToggleDirection = () => {
@@ -335,7 +404,8 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
     (project.tables?.length ?? 0) > 0 ||
     (project.apiRoutes?.length ?? 0) > 0 ||
     (project.events?.length ?? 0) > 0 ||
-    (project.states?.length ?? 0) > 0;
+    (project.states?.length ?? 0) > 0 ||
+    (project.functions?.length ?? 0) > 0;
 
   return (
     <div
@@ -365,6 +435,31 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
               </button>
             );
           })}
+        </div>
+
+        <div className="relative flex-1 min-w-[140px] max-w-xs">
+          <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="text"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Escape') setQuery('');
+            }}
+            placeholder="Search entities and members"
+            aria-label="Search entities"
+            className="w-full rounded-lg border border-border bg-background/60 py-1.5 pl-7 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label="Clear search"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
         <div className="flex flex-nowrap items-center gap-1 rounded-lg border border-border bg-background/60 p-1 overflow-x-auto max-w-full">
@@ -458,6 +553,8 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
                 }));
               }
             }}
+            minZoom={0.05}
+            onlyRenderVisibleElements={nodes.length > 80}
             fitView
             fitViewOptions={{padding: 0.2, duration: 600}}
             className="bg-dot-pattern"
@@ -475,12 +572,17 @@ const InnerCanvas: React.FC<ArchitectureCanvasProps> = ({
             />
           </ReactFlow>
         )}
+        {hasAnyEntities && deferredQuery.trim() && nodes.length === 0 && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">
+            No entities match &ldquo;{deferredQuery.trim()}&rdquo;
+          </div>
+        )}
       </div>
 
       {contextMenu && renderContextMenu && onInsertSnippet && (
         <div
           style={{
-            top: Math.min(contextMenu.y, window.innerHeight - 260),
+            top: Math.min(contextMenu.y, window.innerHeight - 380),
             left: Math.min(contextMenu.x, window.innerWidth - 220),
           }}
           className="fixed z-50 min-w-[200px] rounded-lg border border-border bg-popover/95 backdrop-blur-md p-1.5 shadow-xl text-popover-foreground text-xs animate-in fade-in zoom-in-95 duration-100"

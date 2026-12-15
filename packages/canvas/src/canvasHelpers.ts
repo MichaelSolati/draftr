@@ -233,6 +233,62 @@ function buildUICanvasNodes(
   return emitted;
 }
 
+const MEMBER_LISTS = ['methods', 'properties', 'columns', 'fields'] as const;
+
+function searchableText(node: Node): string[] {
+  const data = node.data as Record<string, unknown>;
+  const texts = [data.name, data.path].filter(
+    (value): value is string => typeof value === 'string'
+  );
+  for (const key of MEMBER_LISTS) {
+    const list = data[key];
+    if (!Array.isArray(list)) continue;
+    for (const item of list) {
+      const name = (item as {name?: unknown} | null)?.name;
+      if (typeof name === 'string') texts.push(name);
+    }
+  }
+  return texts;
+}
+
+/**
+ * Keeps nodes whose name, path, or member names contain `query`, plus the
+ * child nodes of a match (nodes whose `parentId` chain reaches it) and the
+ * parent nodes of any kept node.
+ */
+export function filterNodesByQuery(nodes: Node[], query: string): Node[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return nodes;
+
+  const byId = new Map(nodes.map(node => [node.id, node]));
+  const matched = new Set(
+    nodes
+      .filter(node =>
+        searchableText(node).some(text => text.toLowerCase().includes(needle))
+      )
+      .map(node => node.id)
+  );
+  const ancestorsOf = (node: Node): string[] => {
+    const chain: string[] = [];
+    let parentId = node.parentId;
+    while (parentId && !chain.includes(parentId)) {
+      chain.push(parentId);
+      parentId = byId.get(parentId)?.parentId;
+    }
+    return chain;
+  };
+
+  const keep = new Set(matched);
+  for (const node of nodes) {
+    if (ancestorsOf(node).some(id => matched.has(id))) keep.add(node.id);
+  }
+  for (const id of [...keep]) {
+    const node = byId.get(id);
+    if (node) ancestorsOf(node).forEach(ancestor => keep.add(ancestor));
+  }
+  return nodes.filter(node => keep.has(node.id));
+}
+
 /** Resolves a member handle ID for class or table entities when the member exists. */
 export function resolveMemberHandle(
   project: ArchitectureProject,
@@ -383,6 +439,20 @@ export function buildCanvasNodes(
           renderInlineEditor,
         } as unknown as Record<string, unknown>,
         selected: selectedEntityId === cls.id,
+      });
+    });
+
+    const functionsTop = 60 + Math.ceil(project.classes.length / 3) * 320;
+    project.functions?.forEach((fn, idx) => {
+      pushUniqueNode({
+        id: fn.id,
+        type: 'functionNode',
+        position: fn.position || {
+          x: 60 + (idx % 4) * 300,
+          y: functionsTop + Math.floor(idx / 4) * 120,
+        },
+        data: fn as unknown as Record<string, unknown>,
+        selected: selectedEntityId === fn.id,
       });
     });
   }
